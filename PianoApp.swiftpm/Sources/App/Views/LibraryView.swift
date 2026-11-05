@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var showSettings = false
     @State private var editing: StoredSong?
     @State private var renaming: StoredSong?
+    @State private var printing: StoredSong?
     @State private var newName = ""
     @State private var path: [StoredSong] = []
 
@@ -31,7 +32,20 @@ struct LibraryView: View {
                                 SongCard(song: song)
                             }
                             .buttonStyle(.plain)
+                            .overlay(alignment: .topTrailing) {
+                                Button { printing = song } label: {
+                                    Image(systemName: "printer")
+                                        .font(.body)
+                                        .frame(width: 44, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(.tint)
+                                .padding(4)
+                                .accessibilityLabel("Skriv ut bokstäver")
+                            }
                             .contextMenu {
+                                Button { printing = song } label: { Label("Skriv ut bokstäver", systemImage: "printer") }
                                 Button { editing = song } label: { Label("Ändra händer", systemImage: "hand.raised") }
                                 Button { newName = song.title; renaming = song } label: { Label("Byt namn", systemImage: "pencil") }
                                 Button(role: .destructive) { store.delete(song) } label: { Label("Ta bort", systemImage: "trash") }
@@ -69,6 +83,7 @@ struct LibraryView: View {
             .sheet(isPresented: $showImport) { ImportView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(item: $editing) { song in HandEditSheet(stored: song) }
+            .sheet(item: $printing) { song in PrintLettersView(stored: song) }
             .alert("Byt namn", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Namn", text: $newName)
                 Button("Spara") {
@@ -106,6 +121,7 @@ struct SongCard: View {
                     .foregroundStyle(.tint)
                 Spacer()
                 StarsView(stars: song.bestStars, size: 16)
+                    .padding(.trailing, 32) // plats för utskriftsknappen
             }
             Text(song.title)
                 .font(.headline)

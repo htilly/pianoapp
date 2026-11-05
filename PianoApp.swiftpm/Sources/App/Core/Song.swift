@@ -90,6 +90,13 @@ public struct TempoMap: Codable, Hashable, Sendable {
         while i > 0 && events[i].beat > beat { i -= 1 }
         return startSeconds[i] + (beat - events[i].beat) * 60.0 / events[i].bpm
     }
+
+    /// Omvändningen av `seconds(atBeat:)`.
+    public func beat(atSeconds seconds: Double) -> Double {
+        var i = events.count - 1
+        while i > 0 && startSeconds[i] > seconds { i -= 1 }
+        return events[i].beat + (seconds - startSeconds[i]) * events[i].bpm / 60.0
+    }
 }
 
 /// En färdigtolkad låt.
