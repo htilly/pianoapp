@@ -175,7 +175,7 @@ enum SongBuilder {
             let pitches = notes.filter { $0.track == id }.map(\.pitch)
             tracks.append(TrackInfo(
                 id: id,
-                name: trackNames[id] ?? "Stämma \(id + 1)",
+                name: trackNames[id] ?? String.localizedStringWithFormat(NSLocalizedString("Stämma %d", comment: ""), id + 1),
                 noteCount: pitches.count,
                 averagePitch: Double(pitches.reduce(0, +)) / Double(max(1, pitches.count)),
                 lowestPitch: pitches.min() ?? 60,
@@ -218,13 +218,20 @@ enum SongBuilder {
 public enum NoteNaming: String, Codable, CaseIterable, Sendable {
     case swedish   // C D E F G A H (B = Bb)
     case english   // C D E F G A B
+    case solfege   // Do Ré Mi Fa Sol La Si
 
     public func name(for pitch: Int, withOctave: Bool = false) -> String {
-        let sv = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "B", "H"]
-        let en = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
         let pc = ((pitch % 12) + 12) % 12
-        let base = self == .swedish ? sv[pc] : en[pc]
-        return withOctave ? "\(base)\(pitch / 12 - 1)" : base
+        let base: String
+        switch self {
+        case .swedish: base = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "B", "H"][pc]
+        case .english: base = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][pc]
+        case .solfege: base = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"][pc]
+        }
+        guard withOctave else { return base }
+        // Med do ré mi räknas oktaverna ett steg lägre: mitt-C heter Do3, inte C4.
+        let octave = pitch / 12 - (self == .solfege ? 2 : 1)
+        return "\(base)\(octave)"
     }
 
     /// Namn för en ton så som den står i noterna, t.ex. Eb i stället för D#.

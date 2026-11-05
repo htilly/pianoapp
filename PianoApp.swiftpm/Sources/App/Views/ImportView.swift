@@ -113,17 +113,17 @@ struct ImportView: View {
 
     @ViewBuilder
     private func importButtons(spacer: Bool) -> some View {
-        Button {
-            if let s = UIPasteboard.general.string {
+        // Apples egen knapp: den läser urklipp utan att iOS frågar om lov varje gång.
+        PasteButton(payloadType: String.self) { strings in
+            guard let s = strings.first else { return }
+            DispatchQueue.main.async {
                 text = s
                 parseText()
-            } else {
-                error = "Urklippet är tomt. Kopiera noterna först."
             }
-        } label: {
-            Label("Klistra in", systemImage: "doc.on.clipboard")
         }
-        .buttonStyle(QuietButtonStyle())
+        .labelStyle(.titleAndIcon)
+        .buttonBorderShape(.capsule)
+        .tint(Theme.surfaceRaised)
 
         Button {
             showFilePicker = true
@@ -165,7 +165,7 @@ struct ImportView: View {
                 factRow("Format", first.format == .midi ? "MIDI" : "ABC")
                 factRow("Antal toner", "\(first.song.notes.count)")
                 factRow("Längd", String(format: "%d:%02d", Int(first.song.duration) / 60, Int(first.song.duration) % 60))
-                factRow("Tempo", "\(Int(first.song.tempoMap.initialBPM.rounded())) slag/min", divider: false)
+                factRow("Tempo", String(localized: "\(Int(first.song.tempoMap.initialBPM.rounded())) slag/min"), divider: false)
             }
             HandEditor(song: first.song, assignment: $assignment)
         }
@@ -176,7 +176,7 @@ struct ImportView: View {
         .buttonStyle(QuietButtonStyle())
     }
 
-    private func factRow(_ label: String, _ value: String, divider: Bool = true) -> some View {
+    private func factRow(_ label: LocalizedStringKey, _ value: String, divider: Bool = true) -> some View {
         PanelRow(divider: divider) {
             HStack {
                 Text(label)
@@ -231,44 +231,47 @@ struct ImportView: View {
         dismiss()
     }
 
-    static let helpText = """
-    ABC är ett enkelt sätt att skriva noter med vanliga bokstäver.
+    static var helpText: String {
+        String(localized: """
+        ABC är ett enkelt sätt att skriva noter med vanliga bokstäver.
 
-    Huvud (överst):
-      X:1            låtens nummer
-      T:Blinka lilla titel
-      M:4/4          taktart
-      L:1/4          grundlängd (1/4 = fjärdedel)
-      Q:1/4=90       tempo
-      K:C            tonart (G, F, Dm, Bb …)
+        Huvud (överst):
+          X:1            låtens nummer
+          T:Blinka lilla titel
+          M:4/4          taktart
+          L:1/4          grundlängd (1/4 = fjärdedel)
+          Q:1/4=90       tempo
+          K:C            tonart (G, F, Dm, Bb …)
 
-    Noter:
-      C D E F G A B  = mitt-C och uppåt
-      c d e … b      = en oktav högre
-      C, D,          = en oktav lägre (komma)
-      c'             = två oktaver högre
-      ^F  _B  =F     = kors, b, återställt
-      C2  C/2  C3/2  = dubbelt så lång, halv, en och en halv
-      z              = paus
-      [CEG]          = ackord
-      C-C            = bindebåge
-      |  |:  :|      = taktstreck och repris
-      [1 … :|[2 …    = 1:a och 2:a slut
+        Noter:
+          C D E F G A B  = mitt-C och uppåt
+          c d e … b      = en oktav högre
+          C, D,          = en oktav lägre (komma)
+          c'             = två oktaver högre
+          ^F  _B  =F     = kors, b, återställt
+          C2  C/2  C3/2  = dubbelt så lång, halv, en och en halv
+          z              = paus
+          [CEG]          = ackord
+          C-C            = bindebåge
+          |  |:  :|      = taktstreck och repris
+          [1 … :|[2 …    = 1:a och 2:a slut
 
-    Två händer – skriv två stämmor:
-      V:1
-      V:2 clef=bass
-      [V:1] E E F G | G F E D |
-      [V:2] C,4     | G,,4    |
+        Två händer – skriv två stämmor:
+          V:1
+          V:2 clef=bass
+          [V:1] E E F G | G F E D |
+          [V:2] C,4     | G,,4    |
 
-    Stämma 1 blir höger hand och stämma 2 (basklav) vänster hand. Det går att ändra när låten läses in.
-    """
+        Stämma 1 blir höger hand och stämma 2 (basklav) vänster hand. Det går att ändra när låten läses in.
+        """)
+    }
 }
 
 /// Välj vilken hand varje spår/stämma ska spelas med.
 struct HandEditor: View {
     let song: Song
     @Binding var assignment: HandAssignment
+    @Environment(AppSettings.self) private var settings
 
     private var showsSplit: Bool {
         song.tracks.contains { assignment.role(for: $0.id) == .split }
@@ -283,8 +286,8 @@ struct HandEditor: View {
                 PanelRow {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(track.name)
-                            Text("\(track.noteCount) toner, \(NoteNaming.swedish.name(for: track.lowestPitch, withOctave: true))–\(NoteNaming.swedish.name(for: track.highestPitch, withOctave: true))")
+                            Text(Bundle.main.localizedString(forKey: track.name, value: track.name, table: nil))
+                            Text("\(track.noteCount) toner, \(settings.noteNaming.name(for: track.lowestPitch, withOctave: true))–\(settings.noteNaming.name(for: track.highestPitch, withOctave: true))")
                                 .font(.system(.caption, design: .rounded))
                                 .foregroundStyle(Theme.muted)
                         }
@@ -318,9 +321,9 @@ struct HandEditor: View {
 
     private var splitLabel: String {
         switch assignment.splitPitch {
-        case ...0: return "allt höger hand"
-        case 128...: return "allt vänster hand"
-        default: return "under \(NoteNaming.swedish.name(for: assignment.splitPitch, withOctave: true))"
+        case ...0: return String(localized: "allt höger hand")
+        case 128...: return String(localized: "allt vänster hand")
+        default: return String(localized: "under \(settings.noteNaming.name(for: assignment.splitPitch, withOctave: true))")
         }
     }
 
@@ -330,17 +333,17 @@ struct HandEditor: View {
         let l = applied.notes.filter { $0.part == .left }.count
         let a = applied.notes.filter { $0.part == .accompaniment }.count
         return HStack(spacing: 16) {
-            count(r, "höger", Palette.right)
-            count(l, "vänster", Palette.left)
-            if a > 0 { count(a, "komp", Palette.accompaniment) }
+            count("\(r) höger", Palette.right)
+            count("\(l) vänster", Palette.left)
+            if a > 0 { count("\(a) komp", Palette.accompaniment) }
         }
         .font(.system(.callout, design: .rounded, weight: .medium))
     }
 
-    private func count(_ n: Int, _ label: String, _ color: Color) -> some View {
+    private func count(_ label: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 10, height: 10)
-            Text("\(n) \(label)")
+            Text(label)
         }
     }
 }

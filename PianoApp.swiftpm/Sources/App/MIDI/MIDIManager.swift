@@ -55,7 +55,7 @@ final class MIDIManager {
         let box = MIDIWeakBox(self)
         let status = MIDIClientCreateWithBlock("Pianoskola" as CFString, &client, Self.makeNotifyBlock(box))
         guard status == noErr else {
-            lastError = "Kunde inte starta MIDI (\(status))."
+            lastError = String(localized: "Kunde inte starta MIDI (\(status)).")
             return
         }
         MIDIInputPortCreateWithProtocol(client, "Pianoskola in" as CFString, ._1_0, &inputPort, Self.makeReceiveBlock(box))
@@ -213,7 +213,7 @@ final class MIDIManager {
         if MIDIObjectGetStringProperty(obj, kMIDIPropertyName, &cf) == noErr, let s = cf?.takeRetainedValue() {
             return s as String
         }
-        return "MIDI-enhet"
+        return String(localized: "MIDI-enhet")
     }
 
     private static func uniqueID(_ obj: MIDIObjectRef) -> MIDIUniqueID {

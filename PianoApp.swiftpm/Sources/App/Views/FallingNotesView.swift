@@ -119,8 +119,10 @@ struct FallingNotesView: View {
                 }
 
                 if showNames && rect.height >= 20 && f.width >= 14 {
-                    let fontSize = min(15, f.width * 0.55)
-                    let label = Text(naming.name(for: n.pitch))
+                    let name = naming.name(for: n.pitch)
+                    // Noter på svarta tangenter är smala, så att Sol# får bli mindre för att få plats.
+                    let fontSize = min(15, name.contains("#") ? f.width * 1.1 / CGFloat(name.count) : f.width * 0.55)
+                    let label = Text(name)
                         .font(.system(size: fontSize, weight: .heavy, design: .rounded))
                         .foregroundColor(.white.opacity(target || !dimOtherNotes ? 1 : 0.6))
                     ctx.draw(label, at: CGPoint(x: rect.midX, y: rect.maxY - fontSize * 0.8))

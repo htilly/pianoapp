@@ -151,6 +151,12 @@ eller visa bara symbolen.
 
 ## Språk
 
+- Appen finns på svenska, engelska, tyska, franska och förenklad kinesiska (`zh-Hans`) och följer enhetens språk.
+  Andra språk får engelska. Appens namn översätts inte.
+- Koden skrivs på svenska och översättningarna ligger i `Localizable.xcstrings` och `InfoPlist.xcstrings`.
+  Ny text ska översättas till alla språken i samma ändring.
+- Texten är inte alltid lika lång på alla språk, så kontrollera nya rader på tyska. Följ reglerna för klippt text under
+  "iPad och iPhone".
 - Svenska, i sidfallet: "Lägg till låt", inte "Lägg Till Låt". Inga rubriker med bara versaler.
 - Skriv till barnet, med enkla ord och aktiva verb. Knappen säger vad som händer: "Spela igen".
 - Samma sak heter samma sak överallt.

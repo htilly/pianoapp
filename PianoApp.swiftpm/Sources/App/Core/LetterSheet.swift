@@ -95,7 +95,7 @@ public struct LetterSheet: Hashable, Sendable {
         let barTimes = song.barTimes.isEmpty ? [0] : song.barTimes
         var staves: [Staff] = []
         var chordsPerStaff: [[Chord]] = []
-        for (part, clef, name) in [(Part.right, Clef.treble, "Höger hand"), (Part.left, Clef.bass, "Vänster hand")] {
+        for (part, clef, name) in [(Part.right, Clef.treble, NSLocalizedString("Höger hand", comment: "")), (Part.left, Clef.bass, NSLocalizedString("Vänster hand", comment: ""))] {
             let own = notes.filter { $0.part == part }
             guard !own.isEmpty else { continue }
             staves.append(Staff(part: part, clef: clef, name: name))

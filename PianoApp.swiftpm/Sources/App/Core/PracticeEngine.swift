@@ -7,9 +7,9 @@ public enum PracticeMode: String, CaseIterable, Codable, Sendable {
 
     public var label: String {
         switch self {
-        case .listen: return "Lyssna"
-        case .wait: return "Vänta på mig"
-        case .playAlong: return "Spela med"
+        case .listen: return NSLocalizedString("Lyssna", comment: "")
+        case .wait: return NSLocalizedString("Vänta på mig", comment: "")
+        case .playAlong: return NSLocalizedString("Spela med", comment: "")
         }
     }
 }

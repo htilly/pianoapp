@@ -10,11 +10,11 @@ public enum TrackRole: String, Codable, CaseIterable, Hashable, Sendable {
 
     public var label: String {
         switch self {
-        case .right: return "Höger hand"
-        case .left: return "Vänster hand"
-        case .split: return "Dela (båda händer)"
-        case .accompaniment: return "Komp (appen spelar)"
-        case .mute: return "Tyst"
+        case .right: return NSLocalizedString("Höger hand", comment: "")
+        case .left: return NSLocalizedString("Vänster hand", comment: "")
+        case .split: return NSLocalizedString("Dela (båda händer)", comment: "")
+        case .accompaniment: return NSLocalizedString("Komp (appen spelar)", comment: "")
+        case .mute: return NSLocalizedString("Tyst", comment: "")
         }
     }
 }

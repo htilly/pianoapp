@@ -59,4 +59,21 @@ final class StaffNoteTests: XCTestCase {
         XCTAssertTrue(StaffNote(pitch: 69, naming: .swedish).stemUp)  // A4 under mittlinjen
         XCTAssertFalse(StaffNote(pitch: 71, naming: .swedish).stemUp) // H4 på mittlinjen
     }
+
+    func testSolfegeNames() {
+        let names = (60...71).map { NoteNaming.solfege.name(for: $0) }
+        XCTAssertEqual(names, ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"])
+    }
+
+    func testSolfegeCountsOctavesFromDo3() {
+        XCTAssertEqual(NoteNaming.solfege.name(for: 60, withOctave: true), "Do3")
+        XCTAssertEqual(NoteNaming.english.name(for: 60, withOctave: true), "C4")
+    }
+
+    func testSolfegeDrawsTheNoteLikeEnglish() {
+        for pitch in 21...108 {
+            XCTAssertEqual(StaffNote(pitch: pitch, naming: .solfege).position,
+                           StaffNote(pitch: pitch, naming: .english).position)
+        }
+    }
 }

@@ -104,6 +104,7 @@ struct SettingsView: View {
                             Picker("Notnamn", selection: $settings.noteNaming) {
                                 Text("Svenska (C D E F G A H)").tag(NoteNaming.swedish)
                                 Text("Engelska (C D E F G A B)").tag(NoteNaming.english)
+                                Text("Do ré mi fa sol la si").tag(NoteNaming.solfege)
                             }
                         }
                     }
@@ -194,7 +195,7 @@ struct SettingsView: View {
 
 /// Rubrik till vänster och en menyväljare till höger.
 struct LabeledPicker<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder var picker: Content
 
     var body: some View {
@@ -210,8 +211,8 @@ struct LabeledPicker<Content: View>: View {
 
 /// Rubrik och värde ovanför ett reglage.
 struct SliderRow<Content: View>: View {
-    let title: String
-    let value: String
+    let title: LocalizedStringKey
+    let value: LocalizedStringKey
     @ViewBuilder var slider: Content
 
     var body: some View {

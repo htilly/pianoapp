@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "sv",
+  "strings": {
+    "NSBluetoothAlwaysUsageDescription": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianoskola använder Bluetooth för att ansluta till ditt MIDI-piano."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianoskola uses Bluetooth to connect to your MIDI piano."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianoskola verwendet Bluetooth, um eine Verbindung zu deinem MIDI-Klavier herzustellen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianoskola utilise le Bluetooth pour se connecter à ton piano MIDI."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianoskola 使用蓝牙连接你的 MIDI 钢琴。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
