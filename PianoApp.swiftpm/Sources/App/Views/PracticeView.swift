@@ -30,6 +30,7 @@ struct PracticeView: View {
     @Environment(\.verticalSizeClass) private var vSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hideRotateHint = false
+    @GestureState private var isDraggingNotes = false
 
     /// iPhone (eller smalt iPad-fönster): kompakt layout.
     private var isCompact: Bool { hSize == .compact || vSize == .compact }
@@ -87,6 +88,8 @@ struct PracticeView: View {
                             dimOtherNotes: controller.config.mode != .listen,
                             litKeys: litKeys(highlights: lit)
                         )
+                        .contentShape(Rectangle())
+                        .gesture(notesScrubGesture)
                         statusOverlay
                     }
                     KeyboardView(
@@ -127,6 +130,21 @@ struct PracticeView: View {
         .animation(.easeOut(duration: 0.25), value: controller.showResult)
         .onAppear { controller.attach() }
         .onDisappear { controller.detach() }
+        .onChange(of: isDraggingNotes) { _, dragging in
+            if !dragging { controller.endScrub() }
+        }
+    }
+
+    // MARK: - Spola
+
+    /// Noterna följer fingret: dra uppåt för att spola tillbaka.
+    /// GestureState nollställs även om gesten avbryts, så att låten alltid fortsätter.
+    private var notesScrubGesture: some Gesture {
+        DragGesture(minimumDistance: 10)
+            .updating($isDraggingNotes) { _, state, _ in state = true }
+            .onChanged { value in
+                controller.scrub(by: value.translation.height / settings.fallSpeed)
+            }
     }
 
     // MARK: - Ljus
@@ -502,7 +520,7 @@ struct PracticeView: View {
     @ViewBuilder
     private var statusOverlay: some View {
         VStack(spacing: 8) {
-            if !controller.isRunning && !controller.isFinished && controller.time <= 0.01 {
+            if !controller.isRunning && !controller.isFinished && !controller.isScrubbing && controller.time <= 0.01 {
                 VStack(spacing: 6) {
                     Text(controller.config.mode == .wait ? "Tryck på en lysande tangent för att börja" : "Tryck på spela för att börja")
                         .font(.system(isCompact ? .headline : .title2, design: .rounded, weight: .heavy))
@@ -552,15 +570,16 @@ struct PracticeView: View {
 
 // MARK: - Tidslinje
 
-/// Visar och flyttar positionen i låten.
+/// Visar och flyttar positionen i låten. Tryck eller dra var som helst på
+/// stapeln, även medan låten spelar.
 @MainActor
 private struct TimelineBar: View {
     let controller: PracticeController
     var compact = false
+    @GestureState private var isDragging = false
 
     private var duration: Double { max(0.1, controller.song.duration) }
     private var position: Double { min(duration, max(0, controller.time)) }
-    private var canSeek: Bool { !controller.isRunning }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -568,6 +587,7 @@ private struct TimelineBar: View {
             GeometryReader { geo in
                 let width = max(1, geo.size.width)
                 let x = { (t: Double) in CGFloat(t / duration) * width }
+                let knob: CGFloat = isDragging ? 22 : 16
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.surfaceRaised).frame(height: 6)
                     Capsule().fill(Theme.goldGradient).frame(width: x(position), height: 6)
@@ -577,20 +597,18 @@ private struct TimelineBar: View {
                             .frame(width: max(2, x(loop.upperBound) - x(loop.lowerBound)), height: 6)
                             .offset(x: x(loop.lowerBound))
                     }
-                    if canSeek {
-                        Circle()
-                            .fill(Theme.ivory)
-                            .frame(width: 16, height: 16)
-                            .offset(x: x(position) - 8)
-                    }
+                    Circle()
+                        .fill(Theme.ivory)
+                        .frame(width: knob, height: knob)
+                        .offset(x: x(position) - knob / 2)
                 }
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
+                        .updating($isDragging) { _, state, _ in state = true }
                         .onChanged { value in
-                            guard canSeek else { return }
-                            controller.seek(to: Double(value.location.x / width) * duration)
+                            controller.scrub(to: Double(value.location.x / width) * duration)
                         }
                 )
             }
@@ -599,14 +617,16 @@ private struct TimelineBar: View {
             .accessibilityLabel("Position i låten")
             .accessibilityValue(format(position))
             .accessibilityAdjustableAction { direction in
-                guard canSeek else { return }
                 switch direction {
-                case .increment: controller.seek(to: min(duration, position + 5))
-                case .decrement: controller.seek(to: max(0, position - 5))
+                case .increment: controller.seek(to: position + 5)
+                case .decrement: controller.seek(to: position - 5)
                 @unknown default: break
                 }
             }
             if !compact { timeLabel(duration) }
+        }
+        .onChange(of: isDragging) { _, dragging in
+            if !dragging { controller.endScrub() }
         }
     }
 
