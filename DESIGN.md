@@ -25,6 +25,7 @@ Använd alltid namnen i koden, aldrig egna färgvärden i vyerna.
 | `Theme.surface` | `#231F42` | Kort, grupper, poängkapsel |
 | `Theme.surfaceRaised` | `#332E5A` | Sekundära knappar, spår i reglage |
 | `Theme.line` | vit 9 % | Avdelare och tunna kanter |
+| `Theme.staffLine` | `#8A8690` | Linjerna i notsystemet |
 | `Theme.ivory` | `#F7F2E6` | Text, knoppar, vald väljare, vita tangenter |
 | `Theme.muted` | elfenben 64 % | Sekundär text |
 | `Theme.gold` / `goldDeep` | `#FFC93C` / `#F7A823` | Huvudval, stjärnor, aktiva val |
@@ -98,6 +99,7 @@ det då i `Design/` och i listan här.
 | `LogoMark` | Loggan i appen |
 | `CardActionLabel` | Små runda knappar ovanpå ett låtomslag |
 | `NoteBurstView` | Noten i notsystem stiger och exploderar när man spelar rätt |
+| `ScoreView` | Låten som noter i ett notsystem, som rullar förbi en spelmarkör |
 
 Ark visas med `.pianoSheet()` och deras navigeringsrad med `.pianoNavigationBar()`.
 
@@ -114,6 +116,10 @@ Menyer (`Menu` med `Picker`) får behålla systemets utseende. Det gäller ocks�
   med klav och noten på rätt plats. Den växer mot barnet och exploderar i grönt (`NoteBurstView`). Fel
   tangent ger ingen effekt. Ett ackord sprids isär så att alla noter går att läsa.
 - Klaviaturens geometri och interaktion ändras i `KeyboardLayout` och `KeyboardView`, inte i vyerna runt.
+- Notsystemet (`ScoreView`) står på `Theme.ink` med noter i händernas färger och klaver i samma färger.
+  Spelmarkören följer träfflinjen: elfenben, och guld när låten väntar. Nedtryckta tangenter visas vid
+  markören med sitt notnamn, grönt om det är rätt och rosa om det är fel.
+- Klavertecknen ritas med typsnittet Apple Symbols, som enda undantag från San Francisco Rounded.
 
 ## Utskrift
 

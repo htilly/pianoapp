@@ -93,6 +93,13 @@ struct SettingsView: View {
 
                 PanelGroup(title: "Visning") {
                     PanelRow {
+                        LabeledPicker(title: "Vid övning visas") {
+                            Picker("Vid övning visas", selection: $settings.scoreDisplay) {
+                                ForEach(ScoreDisplay.allCases) { d in Text(d.label).tag(d) }
+                            }
+                        }
+                    }
+                    PanelRow {
                         LabeledPicker(title: "Notnamn") {
                             Picker("Notnamn", selection: $settings.noteNaming) {
                                 Text("Svenska (C D E F G A H)").tag(NoteNaming.swedish)
@@ -101,7 +108,7 @@ struct SettingsView: View {
                         }
                     }
                     PanelRow {
-                        Toggle("Visa notnamn på fallande noter", isOn: $settings.showNoteNames)
+                        Toggle("Visa notnamn på noterna", isOn: $settings.showNoteNames)
                     }
                     PanelRow {
                         Toggle("Visa notnamn på tangenterna", isOn: $settings.showKeyLabels)

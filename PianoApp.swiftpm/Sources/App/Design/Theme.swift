@@ -18,6 +18,8 @@ enum Theme {
     static let surface = Color(hex: 0x231F42)
     static let surfaceRaised = Color(hex: 0x332E5A)
     static let line = Color.white.opacity(0.09)
+    /// Linjerna i notsystemet: elfenben dämpad mot `ink`, utan genomskinlighet.
+    static let staffLine = Color(hex: 0x8A8690)
 
     static let ivory = Color(hex: 0xF7F2E6)
     static let muted = Color(hex: 0xF7F2E6).opacity(0.64)

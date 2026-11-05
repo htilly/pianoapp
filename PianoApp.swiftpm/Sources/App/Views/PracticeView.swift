@@ -31,6 +31,8 @@ struct PracticeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hideRotateHint = false
     @GestureState private var isDraggingNotes = false
+    /// Var i noterna (tick) en spolning i notsystemet började.
+    @State private var scoreDragAnchor: Double?
 
     /// iPhone (eller smalt iPad-fönster): kompakt layout.
     private var isCompact: Bool { hSize == .compact || vSize == .compact }
@@ -71,31 +73,22 @@ struct PracticeView: View {
                 let layout = KeyboardLayout(lowest: range.0, highest: range.1, width: geo.size.width)
                 let keyboardHeight = min(220, max(isCompact ? 80 : 120, geo.size.height * 0.28))
                 let lit = highlights
+                let available = geo.size.height - keyboardHeight
                 VStack(spacing: 0) {
-                    ZStack(alignment: .top) {
-                        FallingNotesView(
-                            song: song,
-                            layout: layout,
-                            time: controller.time,
-                            results: controller.results,
-                            targets: controller.targets,
-                            pixelsPerSecond: settings.fallSpeed,
-                            naming: settings.noteNaming,
-                            showNames: settings.showNoteNames,
-                            loop: controller.config.loop,
-                            loopStartCandidate: controller.loopStartCandidate,
-                            isWaiting: controller.isWaiting,
-                            dimOtherNotes: controller.config.mode != .listen,
-                            litKeys: litKeys(highlights: lit)
-                        )
-                        .contentShape(Rectangle())
-                        .gesture(notesScrubGesture)
-                        NoteBurstView(
-                            bursts: controller.noteBursts,
-                            layout: layout,
-                            naming: settings.noteNaming
-                        )
-                        statusOverlay
+                    switch effectiveDisplay(available: available) {
+                    case .notes:
+                        ZStack(alignment: .bottom) {
+                            scoreView(height: available)
+                            statusOverlay.padding(.bottom, 12)
+                        }
+                        .frame(height: available)
+                    case .both:
+                        let scoreHeight = scoreHeight(available: available)
+                        scoreView(height: scoreHeight)
+                            .frame(height: scoreHeight)
+                        fallingNotes(layout: layout, lit: lit)
+                    case .falling:
+                        fallingNotes(layout: layout, lit: lit)
                     }
                     KeyboardView(
                         layout: layout,
@@ -136,8 +129,108 @@ struct PracticeView: View {
         .onAppear { controller.attach() }
         .onDisappear { controller.detach() }
         .onChange(of: isDraggingNotes) { _, dragging in
-            if !dragging { controller.endScrub() }
+            if !dragging {
+                scoreDragAnchor = nil
+                controller.endScrub()
+            }
         }
+    }
+
+    // MARK: - Noter
+
+    /// Minsta plats som de fallande noterna behöver bredvid notsystemet.
+    private static let minimumFallingHeight: CGFloat = 110
+
+    /// Får inte båda plats (liggande iPhone) visas de fallande noterna.
+    /// Bara noter går då fortfarande att välja i menyn.
+    private func effectiveDisplay(available: CGFloat) -> ScoreDisplay {
+        guard settings.scoreDisplay == .both else { return settings.scoreDisplay }
+        let needed = ScoreMetrics.minimumHeight(staves: controller.notation.clefs.count) + Self.minimumFallingHeight
+        return available >= needed ? .both : .falling
+    }
+
+    private func scoreHeight(available: CGFloat) -> CGFloat {
+        let staves = controller.notation.clefs.count
+        let comfortable = ScoreMetrics.unitsTall(staves: staves) * 11
+        return max(ScoreMetrics.minimumHeight(staves: staves),
+                   min(comfortable, available - Self.minimumFallingHeight, available * 0.6))
+    }
+
+    private func fallingNotes(layout: KeyboardLayout, lit: [Int: Color]) -> some View {
+        ZStack(alignment: .top) {
+            FallingNotesView(
+                song: song,
+                layout: layout,
+                time: controller.time,
+                results: controller.results,
+                targets: controller.targets,
+                pixelsPerSecond: settings.fallSpeed,
+                naming: settings.noteNaming,
+                showNames: settings.showNoteNames,
+                loop: controller.config.loop,
+                loopStartCandidate: controller.loopStartCandidate,
+                isWaiting: controller.isWaiting,
+                dimOtherNotes: controller.config.mode != .listen,
+                litKeys: litKeys(highlights: lit)
+            )
+            .contentShape(Rectangle())
+            .gesture(notesScrubGesture)
+            NoteBurstView(
+                bursts: controller.noteBursts,
+                layout: layout,
+                naming: settings.noteNaming
+            )
+            statusOverlay
+        }
+    }
+
+    private func scoreView(height: CGFloat) -> some View {
+        ScoreView(
+            notation: controller.notation,
+            time: controller.time,
+            results: controller.results,
+            targets: controller.targets,
+            held: controller.heldKeys,
+            naming: settings.noteNaming,
+            showNames: settings.showNoteNames,
+            loop: controller.config.loop,
+            loopStartCandidate: controller.loopStartCandidate,
+            isWaiting: controller.isWaiting,
+            isListening: controller.config.mode == .listen
+        )
+        .contentShape(Rectangle())
+        .gesture(scoreScrubGesture(height: height))
+    }
+
+    /// Noterna följer fingret i sidled: dra åt höger för att spola tillbaka.
+    private func scoreScrubGesture(height: CGFloat) -> some Gesture {
+        let notation = controller.notation
+        let perTick = ScoreMetrics(notation: notation, height: height).pointsPerTick
+        return DragGesture(minimumDistance: 10)
+            .updating($isDraggingNotes) { _, state, _ in state = true }
+            .onChanged { value in
+                let anchor = scoreDragAnchor ?? max(0, notation.tick(atTime: controller.time))
+                scoreDragAnchor = anchor
+                controller.scrub(to: notation.time(atTick: anchor - Double(value.translation.width / perTick)))
+            }
+    }
+
+    /// Välj om noterna, de fallande noterna eller båda ska visas.
+    private func displayMenu(showTitle: Bool, height: CGFloat) -> some View {
+        Menu {
+            Picker("Visa", selection: Binding(
+                get: { settings.scoreDisplay },
+                set: { settings.scoreDisplay = $0 }
+            )) {
+                ForEach(ScoreDisplay.allCases) { d in
+                    Label(d.label, systemImage: d.systemImage).tag(d)
+                }
+            }
+        } label: {
+            ChipLabel(title: showTitle ? "Visa" : nil, systemImage: settings.scoreDisplay.systemImage, height: height)
+        }
+        .accessibilityLabel("Visa")
+        .accessibilityValue(settings.scoreDisplay.label)
     }
 
     // MARK: - Spola
@@ -270,6 +363,7 @@ struct PracticeView: View {
 
     private var toggles: some View {
         HStack(spacing: 8) {
+            displayMenu(showTitle: true, height: 44)
             ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true)
             if controller.config.mode != .listen && !otherParts.isEmpty {
                 ToggleChip(title: "Komp: appen spelar andra handen", systemImage: "music.note.list",
@@ -355,6 +449,8 @@ struct PracticeView: View {
                 } label: {
                     ChipLabel(title: "\(speedPercent) %", systemImage: "speedometer", height: 40)
                 }
+
+                displayMenu(showTitle: false, height: 40)
 
                 ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true, height: 40)
 
