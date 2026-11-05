@@ -30,7 +30,7 @@ Appen heter Follow The Tune i App Store och på enheten, och Xcode-projektet och
 ### 2. Publicera webbsidorna
 
 Support- och sekretessadresserna måste fungera och visa rätt appnamn innan granskningen.
-Webbplatsen byggs från grenen `gh-pages`, så innehållet i `docs/` behöver kopieras dit när något ändras.
+Webbplatsen byggs från mappen `docs/` på grenen `main`, så sidorna syns först när de finns där.
 Lägg till App Store-länken i `docs/index.md` när appen är publik.
 
 ### 3. Testa på riktig enhet
