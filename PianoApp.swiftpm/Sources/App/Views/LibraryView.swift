@@ -3,7 +3,6 @@ import SwiftUI
 @MainActor
 struct LibraryView: View {
     @Environment(SongStore.self) private var store
-    @Environment(MIDIManager.self) private var midi
     @Environment(AppSettings.self) private var settings
 
     @State private var showImport = false
@@ -14,61 +13,53 @@ struct LibraryView: View {
     @State private var path: [StoredSong] = []
 
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.verticalSizeClass) private var vSize
 
-    private var compact: Bool { hSize == .compact }
+    private var narrow: Bool { hSize == .compact }
+    private var short: Bool { vSize == .compact }
+
     private var columns: [GridItem] {
-        [GridItem(.adaptive(minimum: compact ? 150 : 250), spacing: compact ? 10 : 16)]
+        [GridItem(.adaptive(minimum: narrow ? 150 : 230), spacing: narrow ? 12 : 18)]
+    }
+
+    /// Låten som lyfts fram: en påbörjad låt man inte klarat ännu, annars nästa nya.
+    private var featured: StoredSong? {
+        store.songs.first { $0.timesPlayed > 0 && $0.bestStars < 3 }
+            ?? store.songs.first { $0.timesPlayed == 0 }
+            ?? store.songs.first
     }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: narrow ? 20 : 28) {
                     header
-                    LazyVGrid(columns: columns, spacing: compact ? 10 : 16) {
-                        ForEach(store.songs) { song in
-                            NavigationLink(value: song) {
-                                SongCard(song: song)
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button { editing = song } label: { Label("Ändra händer", systemImage: "hand.raised") }
-                                Button { newName = song.title; renaming = song } label: { Label("Byt namn", systemImage: "pencil") }
-                                Button(role: .destructive) { store.delete(song) } label: { Label("Ta bort", systemImage: "trash") }
-                            }
+                    if let featured {
+                        NavigationLink(value: featured) {
+                            FeaturedSongCard(song: featured, height: short ? 150 : (narrow ? 200 : 280))
                         }
-                        Button { showImport = true } label: {
-                            VStack(spacing: 10) {
-                                Image(systemName: "plus.circle.fill").font(.system(size: 40))
-                                Text("Lägg till låt").font(.headline)
-                                Text("Klistra in ABC-noter eller välj en MIDI-fil")
-                                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                            }
-                            .padding(8)
-                            .frame(maxWidth: .infinity, minHeight: compact ? 120 : 150)
-                            .background(RoundedRectangle(cornerRadius: 18).strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 6])).foregroundStyle(.tint))
-                        }
-                        .buttonStyle(.plain)
+                        .buttonStyle(CardPressStyle())
+                        .contextMenu { songMenu(featured) }
                     }
+                    grid
+                    Text("Börja gärna med en hand i taget i läget Vänta på mig, och höj tempot när det går bra.")
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Theme.muted)
                 }
-                .padding()
+                .padding(.horizontal, narrow ? 16 : 28)
+                .padding(.top, narrow ? 8 : 16)
+                .padding(.bottom, 28)
+                .frame(maxWidth: 1240)
+                .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Pianoskola")
+            .background(Theme.page.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: StoredSong.self) { song in
                 PracticeContainer(stored: song)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showSettings = true } label: { MIDIStatusBadge(compact: compact) }
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showImport = true } label: { Label("Lägg till", systemImage: "plus") }
-                    Button { showSettings = true } label: { Label("Inställningar", systemImage: "gearshape") }
-                }
-            }
-            .sheet(isPresented: $showImport) { ImportView() }
-            .sheet(isPresented: $showSettings) { SettingsView() }
-            .sheet(item: $editing) { song in HandEditSheet(stored: song) }
+            .sheet(isPresented: $showImport) { ImportView().pianoSheet() }
+            .sheet(isPresented: $showSettings) { SettingsView().pianoSheet() }
+            .sheet(item: $editing) { song in HandEditSheet(stored: song).pianoSheet() }
             .alert("Byt namn", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Namn", text: $newName)
                 Button("Spara") {
@@ -83,88 +74,226 @@ struct LibraryView: View {
         }
     }
 
+    // MARK: - Delar
+
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(settings.playerName.isEmpty ? "Välj en låt att öva på" : "Hej \(settings.playerName)! Vad vill du spela idag?")
-                .font(.title2.bold())
-            Text("Tips: börja med en hand i taget i läget ”Vänta på mig”, och höj tempot när det går bra.")
-                .foregroundStyle(.secondary)
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(settings.playerName.isEmpty ? "Pianoskola" : "Hej \(settings.playerName)!")
+                    .font(.system(narrow ? .title : .largeTitle, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Theme.ivory)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("Vad vill du spela idag?")
+                    .font(.system(narrow ? .subheadline : .title3, design: .rounded, weight: .medium))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Button { showSettings = true } label: { MIDIStatusBadge(compact: narrow) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Öppnar inställningarna")
+            Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
+                .buttonStyle(RoundButtonStyle())
+                .accessibilityLabel("Inställningar")
+            if narrow {
+                Button { showImport = true } label: { Image(systemName: "plus") }
+                    .buttonStyle(RoundButtonStyle(prominent: true))
+                    .accessibilityLabel("Lägg till låt")
+            } else {
+                Button { showImport = true } label: { Label("Lägg till låt", systemImage: "plus") }
+                    .buttonStyle(GoldButtonStyle())
+            }
         }
+    }
+
+    private var grid: some View {
+        LazyVGrid(columns: columns, spacing: narrow ? 12 : 18) {
+            ForEach(store.songs.filter { $0.id != featured?.id }) { song in
+                NavigationLink(value: song) {
+                    SongCard(song: song, onMenu: { AnyView(songMenu(song)) })
+                }
+                .buttonStyle(CardPressStyle())
+                .contextMenu { songMenu(song) }
+            }
+            Button { showImport = true } label: { AddSongTile() }
+                .buttonStyle(CardPressStyle())
+        }
+    }
+
+    @ViewBuilder
+    private func songMenu(_ song: StoredSong) -> some View {
+        Button { editing = song } label: { Label("Ändra händer", systemImage: "hand.raised") }
+        Button { newName = song.title; renaming = song } label: { Label("Byt namn", systemImage: "pencil") }
+        Button(role: .destructive) { store.delete(song) } label: { Label("Ta bort", systemImage: "trash") }
+    }
+}
+
+/// Kortet trycks in lite när man rör det.
+private struct CardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .brightness(configuration.isPressed ? -0.04 : 0)
+            .animation(.spring(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
+// MARK: - Kort
+
+/// Den framlyfta låten: omslaget fyller hela kortet.
+struct FeaturedSongCard: View {
+    let song: StoredSong
+    let height: CGFloat
+    @Environment(SongStore.self) private var store
+    @Environment(\.horizontalSizeClass) private var hSize
+
+    var body: some View {
+        let parsed = try? store.song(for: song)
+        PianoRollCover(song: parsed, window: 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .overlay {
+                LinearGradient(stops: [.init(color: Theme.inkDeep.opacity(0.94), location: 0),
+                                       .init(color: Theme.inkDeep.opacity(0.75), location: 0.5),
+                                       .init(color: Theme.inkDeep.opacity(0), location: 0.85)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .overlay(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(song.timesPlayed > 0 ? "Öva vidare" : "Börja här")
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(Theme.gold)
+                    Text(song.title)
+                        .font(.system(hSize == .compact ? .title2 : .largeTitle, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Theme.ivory)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    if let parsed {
+                        SongFacts(song: parsed)
+                    }
+                    StarsView(stars: song.bestStars, size: 16)
+                        .padding(.top, 2)
+                }
+                .padding(.leading, hSize == .compact ? 18 : 28)
+                .padding(.trailing, 100)
+            }
+            .overlay(alignment: .trailing) {
+                Image(systemName: "play.fill")
+                    .font(.system(size: hSize == .compact ? 24 : 32, weight: .bold))
+                    .foregroundStyle(Theme.onGold)
+                    .frame(width: hSize == .compact ? 60 : 84, height: hSize == .compact ? 60 : 84)
+                    .background(Theme.goldGradient, in: Circle())
+                    .padding(.trailing, hSize == .compact ? 18 : 28)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: hSize == .compact ? 24 : 32, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Spela \(song.title)")
     }
 }
 
 struct SongCard: View {
     let song: StoredSong
+    var onMenu: () -> AnyView
     @Environment(SongStore.self) private var store
 
     var body: some View {
         let parsed = try? store.song(for: song)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: song.format == .midi ? "pianokeys" : "music.quarternote.3")
-                    .font(.title2)
-                    .foregroundStyle(.tint)
-                Spacer()
-                StarsView(stars: song.bestStars, size: 16)
-            }
-            Text(song.title)
-                .font(.headline)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            if let parsed {
-                HStack(spacing: 8) {
-                    Text(duration(parsed.duration))
-                    Text("·")
-                    Text(handsText(parsed))
-                    if song.timesPlayed > 0 {
-                        Text("·")
-                        Text("spelad \(song.timesPlayed) ggr")
+        VStack(alignment: .leading, spacing: 0) {
+            PianoRollCover(song: parsed)
+                .frame(height: 104)
+                .overlay(alignment: .topTrailing) {
+                    Menu { onMenu() } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(Theme.ivory)
+                            .frame(width: 32, height: 32)
+                            .background(Theme.inkDeep.opacity(0.7), in: Circle())
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
+                    .accessibilityLabel("Mer för \(song.title)")
                 }
-                .font(.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(.secondary)
-            } else {
-                Text("Kunde inte läsa noterna").font(.caption).foregroundStyle(.red)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(song.title)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(Theme.ivory)
+                    .lineLimit(2, reservesSpace: true)
+                    .multilineTextAlignment(.leading)
+                if let parsed {
+                    SongFacts(song: parsed)
+                } else {
+                    Text("Noterna gick inte att läsa")
+                        .font(.system(.caption, design: .rounded))
+                        .foregroundStyle(Palette.wrong)
+                }
+                StarsView(stars: song.bestStars, size: 13)
             }
+            .padding(12)
         }
-        .padding()
-        .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(.secondarySystemBackground)))
-        .contentShape(RoundedRectangle(cornerRadius: 18))
-    }
-
-    private func duration(_ t: Double) -> String {
-        let s = Int(t.rounded())
-        return String(format: "%d:%02d", s / 60, s % 60)
-    }
-
-    private func handsText(_ s: Song) -> String {
-        let parts = Set(s.notes.map(\.part))
-        if parts.contains(.left) && parts.contains(.right) { return "Två händer" }
-        if parts.contains(.left) { return "Vänster hand" }
-        return "Höger hand"
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
-/// Liten indikator: är pianot anslutet?
-struct MIDIStatusBadge: View {
-    @Environment(MIDIManager.self) private var midi
-    /// Bara en prick (för smala skärmar).
-    var compact = false
+/// Låtens längd och vilka händer den spelas med.
+private struct SongFacts: View {
+    let song: Song
+
+    private var hands: (text: String, colors: [Color]) {
+        let parts = Set(song.notes.map(\.part))
+        if parts.contains(.left) && parts.contains(.right) { return ("Två händer", [Palette.left, Palette.right]) }
+        if parts.contains(.left) { return ("Vänster hand", [Palette.left]) }
+        return ("Höger hand", [Palette.right])
+    }
+
+    private var duration: String {
+        let s = Int(song.duration.rounded())
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
 
     var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(midi.isConnected ? Color.green : Color.gray)
-                .frame(width: 10, height: 10)
-            if !compact {
-                Text(midi.isConnected ? (midi.sources.first?.name ?? "Piano") : "Inget piano")
-                    .font(.subheadline)
-                    .lineLimit(1)
+        HStack(spacing: 10) {
+            Text(duration).monospacedDigit()
+            HStack(spacing: 4) {
+                ForEach(hands.colors.indices, id: \.self) { i in
+                    Circle().fill(hands.colors[i]).frame(width: 8, height: 8)
+                }
+                Text(hands.text)
             }
         }
+        .font(.system(.caption, design: .rounded, weight: .medium))
+        .foregroundStyle(Theme.muted)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+}
+
+/// Sista rutan i rutnätet.
+private struct AddSongTile: View {
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "plus")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(Theme.onGold)
+                .frame(width: 48, height: 48)
+                .background(Theme.goldGradient, in: Circle())
+            Text("Lägg till låt")
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .foregroundStyle(Theme.ivory)
+            Text("Klistra in ABC-noter eller välj en MIDI-fil")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 210)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Theme.surfaceRaised, lineWidth: 2)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }

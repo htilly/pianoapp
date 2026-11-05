@@ -18,6 +18,9 @@ struct PianoApp: App {
                 .environment(midi)
                 .environment(store)
                 .environment(settings)
+                .fontDesign(.rounded)
+                .tint(Theme.gold)
+                .preferredColorScheme(.dark)
                 .onAppear { SoundEngine.shared.volume = Float(settings.volume) }
                 .onChange(of: settings.volume) { _, v in SoundEngine.shared.volume = Float(v) }
         }

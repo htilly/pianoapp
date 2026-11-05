@@ -13,6 +13,10 @@ struct FallingNotesView: View {
     let loop: ClosedRange<Double>?
     let loopStartCandidate: Double?
     let isWaiting: Bool
+    /// Tona ner noter som inte ska spelas. Av i Lyssna-läget, där alla noter är lika viktiga.
+    var dimOtherNotes = true
+    /// Tangenter som lyser just nu; ett sken stiger från dem.
+    var litKeys: [Int: Color] = [:]
 
     var body: some View {
         Canvas { ctx, size in
@@ -22,6 +26,13 @@ struct FallingNotesView: View {
 
             // Bakgrund med ett band per C-oktav.
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.background))
+            // Svagt ljusare spår ovanför de svarta tangenterna.
+            for p in layout.lowest...layout.highest where p.isBlackKey {
+                if let f = layout.keyFrame(p) {
+                    ctx.fill(Path(CGRect(x: f.x, y: 0, width: f.width, height: size.height)),
+                             with: .color(.white.opacity(0.018)))
+                }
+            }
             for p in layout.lowest...layout.highest where p % 12 == 0 {
                 if let f = layout.keyFrame(p) {
                     var line = Path()
@@ -47,19 +58,29 @@ struct FallingNotesView: View {
                 let y1 = hitY - CGFloat((loop.lowerBound - time) * pps)
                 let y2 = hitY - CGFloat((loop.upperBound - time) * pps)
                 ctx.fill(Path(CGRect(x: 0, y: y2, width: size.width, height: y1 - y2)),
-                         with: .color(.yellow.opacity(0.06)))
+                         with: .color(Theme.gold.opacity(0.07)))
                 for y in [y1, y2] {
                     var line = Path()
                     line.move(to: CGPoint(x: 0, y: y))
                     line.addLine(to: CGPoint(x: size.width, y: y))
-                    ctx.stroke(line, with: .color(.yellow.opacity(0.6)), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                    ctx.stroke(line, with: .color(Theme.gold.opacity(0.7)), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
                 }
             } else if let a = loopStartCandidate {
                 let y = hitY - CGFloat((a - time) * pps)
                 var line = Path()
                 line.move(to: CGPoint(x: 0, y: y))
                 line.addLine(to: CGPoint(x: size.width, y: y))
-                ctx.stroke(line, with: .color(.yellow.opacity(0.8)), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+                ctx.stroke(line, with: .color(Theme.gold.opacity(0.85)), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+            }
+
+            // Sken från tangenterna som lyser.
+            let beam: CGFloat = min(110, size.height * 0.3)
+            for (pitch, color) in litKeys {
+                guard let f = layout.keyFrame(pitch) else { continue }
+                ctx.fill(Path(CGRect(x: f.x, y: size.height - beam, width: f.width, height: beam)),
+                         with: .linearGradient(Gradient(colors: [color.opacity(0), color.opacity(0.42)]),
+                                               startPoint: CGPoint(x: 0, y: size.height - beam),
+                                               endPoint: CGPoint(x: 0, y: size.height)))
             }
 
             // Noter.
@@ -77,32 +98,41 @@ struct FallingNotesView: View {
                 let result = i < results.count ? results[i] : .pending
                 var color = Palette.color(for: n.part)
                 var opacity = 1.0
-                if !target { opacity = 0.35 }
+                if !target && dimOtherNotes { opacity = 0.35 }
                 switch result {
                 case .hit: color = Palette.correct
                 case .missed: color = Color(white: 0.35); opacity = 0.7
                 default: break
                 }
                 if n.pitch.isBlackKey && target && result == .pending { opacity = 0.85 }
-                ctx.fill(path, with: .color(color.opacity(opacity)))
-                if target {
-                    ctx.stroke(path, with: .color(.white.opacity(result == .hit ? 0.9 : 0.35)), lineWidth: 1.5)
+                if target && result != .missed {
+                    // Mjukt sken runt noter som ska spelas.
+                    let halo = rect.insetBy(dx: -3, dy: -3)
+                    ctx.fill(Path(roundedRect: halo, cornerRadius: min(9, f.width / 2)),
+                             with: .color(color.opacity(0.2)))
+                }
+                ctx.fill(path, with: .linearGradient(
+                    Gradient(colors: [color.opacity(opacity * 0.72), color.opacity(opacity)]),
+                    startPoint: CGPoint(x: 0, y: rect.minY), endPoint: CGPoint(x: 0, y: rect.maxY)))
+                if target && result == .hit {
+                    ctx.stroke(path, with: .color(.white.opacity(0.85)), lineWidth: 1.5)
                 }
 
                 if showNames && rect.height >= 20 && f.width >= 14 {
                     let fontSize = min(15, f.width * 0.55)
                     let label = Text(naming.name(for: n.pitch))
                         .font(.system(size: fontSize, weight: .heavy, design: .rounded))
-                        .foregroundColor(.white.opacity(target ? 1 : 0.6))
+                        .foregroundColor(.white.opacity(target || !dimOtherNotes ? 1 : 0.6))
                     ctx.draw(label, at: CGPoint(x: rect.midX, y: rect.maxY - fontSize * 0.8))
                 }
             }
 
             // Träfflinje.
-            var hit = Path()
-            hit.move(to: CGPoint(x: 0, y: hitY))
-            hit.addLine(to: CGPoint(x: size.width, y: hitY))
-            ctx.stroke(hit, with: .color((isWaiting ? Color.yellow : Color.white).opacity(0.8)), lineWidth: 3)
+            let lineColor = isWaiting ? Theme.gold : Theme.ivory
+            ctx.fill(Path(CGRect(x: 0, y: hitY - 5, width: size.width, height: 7)),
+                     with: .color(lineColor.opacity(0.22)))
+            ctx.fill(Path(CGRect(x: 0, y: hitY - 1.5, width: size.width, height: 3)),
+                     with: .color(lineColor.opacity(0.9)))
         }
     }
 }

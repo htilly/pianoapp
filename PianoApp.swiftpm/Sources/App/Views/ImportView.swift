@@ -22,29 +22,46 @@ struct ImportView: View {
         return t
     }
 
+    private var hasText: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
+            PanelPage {
                 if imported.isEmpty {
                     inputSection
                 } else {
                     previewSection
                 }
                 if let error {
-                    Section {
-                        Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                        Text(error).fixedSize(horizontal: false, vertical: true)
                     }
+                    .font(.system(.callout, design: .rounded, weight: .medium))
+                    .foregroundStyle(Palette.wrong)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.wrong.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                Section {
-                    DisclosureGroup("Hjälp: hur skriver man ABC-noter?", isExpanded: $showHelp) {
-                        Text(Self.helpText)
-                            .font(.callout)
-                            .textSelection(.enabled)
+                PanelGroup {
+                    PanelRow(divider: false) {
+                        DisclosureGroup("Så skriver du ABC-noter", isExpanded: $showHelp) {
+                            Text(Self.helpText)
+                                .font(.system(.footnote, design: .monospaced))
+                                .foregroundStyle(Theme.muted)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                        }
                     }
                 }
             }
+            .foregroundStyle(Theme.ivory)
             .navigationTitle("Lägg till låt")
             .navigationBarTitleDisplayMode(.inline)
+            .pianoNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Avbryt") { dismiss() }
@@ -53,9 +70,6 @@ struct ImportView: View {
                     if !imported.isEmpty {
                         Button(imported.count > 1 ? "Spara alla (\(imported.count))" : "Spara") { save() }
                             .bold()
-                    } else {
-                        Button("Läs in") { parseText() }
-                            .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
             }
@@ -68,87 +82,106 @@ struct ImportView: View {
     // MARK: - Delar
 
     private var inputSection: some View {
-        Section {
+        PanelGroup(
+            title: "Noter",
+            footer: "Gratis ABC-låtar finns till exempel på abcnotation.com. MIDI-filer kan laddas ner från musescore.com eller bitmidi.com. Du kan också be en AI-assistent skriva en låt i ABC-notation."
+        ) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text("Klistra in ABC-noter här …\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\n… eller en MIDI-fil som base64-text.")
+                    Text("Klistra in ABC-noter här\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\neller en MIDI-fil som base64-text.")
                         .font(.system(.body, design: .monospaced))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Theme.muted.opacity(0.6))
                         .padding(.top, 8)
-                        .padding(.leading, 4)
+                        .padding(.leading, 5)
+                        .allowsHitTesting(false)
                 }
                 TextEditor(text: $text)
                     .font(.system(.body, design: .monospaced))
+                    .scrollContentBackground(.hidden)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
-                    .frame(minHeight: hSize == .compact ? 180 : 260)
+                    .frame(minHeight: hSize == .compact ? 200 : 280)
             }
+            .padding(10)
             ViewThatFits(in: .horizontal) {
-                HStack { importButtons(spacer: true) }
+                HStack(spacing: 10) { importButtons(spacer: true) }
                 VStack(alignment: .leading, spacing: 10) { importButtons(spacer: false) }
             }
-        } header: {
-            Text("Noter")
-        } footer: {
-            Text("Gratis ABC-låtar finns t.ex. på abcnotation.com. MIDI-filer kan laddas ner från t.ex. musescore.com eller bitmidi.com. Du kan också be en AI-assistent skriva en låt i ABC-notation.")
+            .padding(12)
         }
     }
 
     @ViewBuilder
     private func importButtons(spacer: Bool) -> some View {
-                Button {
-                    if let s = UIPasteboard.general.string {
-                        text = s
-                        parseText()
-                    } else {
-                        error = "Urklippet är tomt."
-                    }
-                } label: {
-                    Label("Klistra in", systemImage: "doc.on.clipboard")
-                }
-                .buttonStyle(.bordered)
+        Button {
+            if let s = UIPasteboard.general.string {
+                text = s
+                parseText()
+            } else {
+                error = "Urklippet är tomt. Kopiera noterna först."
+            }
+        } label: {
+            Label("Klistra in", systemImage: "doc.on.clipboard")
+        }
+        .buttonStyle(QuietButtonStyle())
 
-                Button {
-                    showFilePicker = true
-                } label: {
-                    Label("Välj fil (.mid / .abc)", systemImage: "folder")
-                }
-                .buttonStyle(.bordered)
+        Button {
+            showFilePicker = true
+        } label: {
+            Label("Välj fil", systemImage: "folder")
+        }
+        .buttonStyle(QuietButtonStyle())
 
-                if spacer { Spacer() }
+        if spacer { Spacer() }
 
-                Button("Läs in") { parseText() }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        Button("Läs in noterna") { parseText() }
+            .buttonStyle(GoldButtonStyle())
+            .disabled(!hasText)
     }
 
     @ViewBuilder
     private var previewSection: some View {
         if imported.count > 1 {
-            Section("Hittade \(imported.count) låtar") {
-                ForEach(Array(imported.enumerated()), id: \.offset) { _, item in
-                    HStack {
-                        Text(item.song.title)
-                        Spacer()
-                        Text("\(item.song.notes.count) toner").foregroundStyle(.secondary)
+            PanelGroup(title: "Hittade \(imported.count) låtar") {
+                ForEach(Array(imported.enumerated()), id: \.offset) { i, item in
+                    PanelRow(divider: i < imported.count - 1) {
+                        HStack {
+                            Text(item.song.title)
+                            Spacer()
+                            Text("\(item.song.notes.count) toner").foregroundStyle(Theme.muted)
+                        }
                     }
                 }
             }
         } else if let first = imported.first {
-            Section("Låt") {
-                TextField("Namn", text: $title)
-                    .font(.headline)
-                LabeledContent("Format", value: first.format == .midi ? "MIDI" : "ABC")
-                LabeledContent("Antal toner", value: "\(first.song.notes.count)")
-                LabeledContent("Längd", value: String(format: "%d:%02d", Int(first.song.duration) / 60, Int(first.song.duration) % 60))
-                LabeledContent("Tempo", value: "\(Int(first.song.tempoMap.initialBPM.rounded())) slag/min")
+            PianoRollCover(song: HandAssigner.apply(assignment, to: first.song), window: 14)
+                .frame(height: 130)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            PanelGroup(title: "Låt") {
+                PanelRow {
+                    TextField("Namn", text: $title)
+                        .font(.system(.headline, design: .rounded))
+                }
+                factRow("Format", first.format == .midi ? "MIDI" : "ABC")
+                factRow("Antal toner", "\(first.song.notes.count)")
+                factRow("Längd", String(format: "%d:%02d", Int(first.song.duration) / 60, Int(first.song.duration) % 60))
+                factRow("Tempo", "\(Int(first.song.tempoMap.initialBPM.rounded())) slag/min", divider: false)
             }
             HandEditor(song: first.song, assignment: $assignment)
         }
-        Section {
-            Button("Börja om", role: .destructive) {
-                imported = []
-                error = nil
+        Button("Börja om", role: .destructive) {
+            imported = []
+            error = nil
+        }
+        .buttonStyle(QuietButtonStyle())
+    }
+
+    private func factRow(_ label: String, _ value: String, divider: Bool = true) -> some View {
+        PanelRow(divider: divider) {
+            HStack {
+                Text(label)
+                Spacer()
+                Text(value).foregroundStyle(Theme.muted).monospacedDigit()
             }
         }
     }
@@ -237,33 +270,49 @@ struct HandEditor: View {
     let song: Song
     @Binding var assignment: HandAssignment
 
+    private var showsSplit: Bool {
+        song.tracks.contains { assignment.role(for: $0.id) == .split }
+    }
+
     var body: some View {
-        Section {
+        PanelGroup(
+            title: "Händer",
+            footer: "Höger hand visas i blått och vänster hand i orange. Dela låter toner under delningspunkten spelas med vänster hand. Komp spelas av appen."
+        ) {
             ForEach(song.tracks) { track in
-                Picker(selection: Binding(
-                    get: { assignment.role(for: track.id) },
-                    set: { assignment.roles[track.id] = $0 }
-                )) {
-                    ForEach(TrackRole.allCases, id: \.self) { r in Text(r.label).tag(r) }
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(track.name)
-                        Text("\(track.noteCount) toner · \(NoteNaming.swedish.name(for: track.lowestPitch, withOctave: true))–\(NoteNaming.swedish.name(for: track.highestPitch, withOctave: true))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                PanelRow {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(track.name)
+                            Text("\(track.noteCount) toner, \(NoteNaming.swedish.name(for: track.lowestPitch, withOctave: true))–\(NoteNaming.swedish.name(for: track.highestPitch, withOctave: true))")
+                                .font(.system(.caption, design: .rounded))
+                                .foregroundStyle(Theme.muted)
+                        }
+                        Spacer(minLength: 8)
+                        Picker(track.name, selection: Binding(
+                            get: { assignment.role(for: track.id) },
+                            set: { assignment.roles[track.id] = $0 }
+                        )) {
+                            ForEach(TrackRole.allCases, id: \.self) { r in Text(r.label).tag(r) }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            if showsSplit {
+                PanelRow {
+                    Stepper(value: $assignment.splitPitch, in: 0...128) {
+                        HStack {
+                            Text("Delningspunkt")
+                            Spacer()
+                            Text(splitLabel).foregroundStyle(Theme.muted)
+                        }
                     }
                 }
             }
-            if song.tracks.contains(where: { assignment.role(for: $0.id) == .split }) {
-                Stepper(value: $assignment.splitPitch, in: 0...128) {
-                    LabeledContent("Delningspunkt", value: splitLabel)
-                }
-            }
-            summary
-        } header: {
-            Text("Händer")
-        } footer: {
-            Text("Höger hand visas i blått och vänster hand i orange. ”Dela” låter toner under delningspunkten spelas med vänster hand. ”Komp” spelas av appen.")
+            PanelRow(divider: false) { summary }
         }
     }
 
@@ -281,11 +330,18 @@ struct HandEditor: View {
         let l = applied.notes.filter { $0.part == .left }.count
         let a = applied.notes.filter { $0.part == .accompaniment }.count
         return HStack(spacing: 16) {
-            Label("\(r) höger", systemImage: "circle.fill").foregroundStyle(Palette.right)
-            Label("\(l) vänster", systemImage: "circle.fill").foregroundStyle(Palette.left)
-            if a > 0 { Label("\(a) komp", systemImage: "circle.fill").foregroundStyle(Palette.accompaniment) }
+            count(r, "höger", Palette.right)
+            count(l, "vänster", Palette.left)
+            if a > 0 { count(a, "komp", Palette.accompaniment) }
         }
-        .font(.callout)
+        .font(.system(.callout, design: .rounded, weight: .medium))
+    }
+
+    private func count(_ n: Int, _ label: String, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            Text("\(n) \(label)")
+        }
     }
 }
 
@@ -300,18 +356,23 @@ struct HandEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PanelPage {
                 if let base {
+                    PianoRollCover(song: HandAssigner.apply(assignment, to: base), window: 14)
+                        .frame(height: 130)
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     HandEditor(song: base, assignment: $assignment)
-                    Section {
-                        Button("Återställ automatiskt val") { assignment = HandAssigner.automatic(for: base) }
-                    }
+                    Button("Återställ automatiskt val") { assignment = HandAssigner.automatic(for: base) }
+                        .buttonStyle(QuietButtonStyle())
                 } else {
-                    Text("Kunde inte läsa låten.")
+                    Text("Noterna gick inte att läsa.")
+                        .foregroundStyle(Palette.wrong)
                 }
             }
+            .foregroundStyle(Theme.ivory)
             .navigationTitle(stored.title)
             .navigationBarTitleDisplayMode(.inline)
+            .pianoNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Avbryt") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
