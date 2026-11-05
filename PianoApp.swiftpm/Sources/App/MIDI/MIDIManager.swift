@@ -53,13 +53,13 @@ final class MIDIManager {
 
     private func setUp() {
         let box = MIDIWeakBox(self)
-        let status = MIDIClientCreateWithBlock("Pianoskola" as CFString, &client, Self.makeNotifyBlock(box))
+        let status = MIDIClientCreateWithBlock("Follow The Tune" as CFString, &client, Self.makeNotifyBlock(box))
         guard status == noErr else {
             lastError = String(localized: "Kunde inte starta MIDI (\(status)).")
             return
         }
-        MIDIInputPortCreateWithProtocol(client, "Pianoskola in" as CFString, ._1_0, &inputPort, Self.makeReceiveBlock(box))
-        MIDIOutputPortCreate(client, "Pianoskola ut" as CFString, &outputPort)
+        MIDIInputPortCreateWithProtocol(client, "Follow The Tune in" as CFString, ._1_0, &inputPort, Self.makeReceiveBlock(box))
+        MIDIOutputPortCreate(client, "Follow The Tune ut" as CFString, &outputPort)
         refresh()
     }
 

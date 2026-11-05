@@ -30,9 +30,9 @@ enum ScoreDisplay: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .both: return "Noter och fallande"
-        case .notes: return "Bara noter"
-        case .falling: return "Bara fallande"
+        case .both: return String(localized: "Noter och fallande")
+        case .notes: return String(localized: "Bara noter")
+        case .falling: return String(localized: "Bara fallande")
         }
     }
 

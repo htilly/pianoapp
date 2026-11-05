@@ -80,7 +80,7 @@ struct LibraryView: View {
     // MARK: - Delar
 
     private var title: some View {
-        Text(settings.playerName.isEmpty ? "Pianoskola" : "Hej \(settings.playerName)!")
+        Text(settings.playerName.isEmpty ? "Follow The Tune" : "Hej \(settings.playerName)!")
             .font(.system(narrow ? .title : .largeTitle, design: .rounded, weight: .heavy))
             .foregroundStyle(Theme.ivory)
             .lineLimit(1)
@@ -110,9 +110,7 @@ struct LibraryView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Button { showSettings = true } label: { MIDIStatusBadge(compact: narrow) }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Öppnar inställningarna")
+                if !narrow { midiBadge }
                 Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
                     .buttonStyle(RoundButtonStyle())
                     .accessibilityLabel("Inställningar")
@@ -125,8 +123,21 @@ struct LibraryView: View {
                         .buttonStyle(GoldButtonStyle())
                 }
             }
-            if narrow { subtitle }
+            if narrow {
+                // Märket står här så att appens namn får plats på raden ovanför.
+                HStack(spacing: 8) {
+                    subtitle
+                    Spacer(minLength: 8)
+                    midiBadge
+                }
+            }
         }
+    }
+
+    private var midiBadge: some View {
+        Button { showSettings = true } label: { MIDIStatusBadge(compact: narrow) }
+            .buttonStyle(.plain)
+            .accessibilityHint("Öppnar inställningarna")
     }
 
     private var grid: some View {

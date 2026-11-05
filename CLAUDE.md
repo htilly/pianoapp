@@ -1,4 +1,4 @@
-# Pianoskola
+# Follow The Tune
 
 Läs [DESIGN.md](DESIGN.md) innan du ändrar eller lägger till något i gränssnittet och följ den.
 Krav och beslut om funktioner finns i [KRAV.md](KRAV.md).

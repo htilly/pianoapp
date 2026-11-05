@@ -20,7 +20,7 @@ enum LetterSheetPDF {
 
     static func render(_ sheet: LetterSheet) -> Data {
         let format = UIGraphicsPDFRendererFormat()
-        format.documentInfo = [kCGPDFContextTitle as String: sheet.title, kCGPDFContextCreator as String: "Pianoskola"]
+        format.documentInfo = [kCGPDFContextTitle as String: sheet.title, kCGPDFContextCreator as String: "Follow The Tune"]
         let renderer = UIGraphicsPDFRenderer(bounds: page, format: format)
         return renderer.pdfData { context in
             var pageNumber = 1

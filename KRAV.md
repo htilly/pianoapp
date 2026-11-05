@@ -1,4 +1,4 @@
-# Pianoskola – krav och designbeslut
+# Follow The Tune – krav och designbeslut
 
 ## Bakgrund
 En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** och **USB**.
@@ -57,6 +57,10 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   Bästa resultat och antal spelningar sparas per låt.
 
 ### Övrigt
+- Appen heter **Follow The Tune** i App Store och på enheten (bundle-id `unotilly.PianoFlow`). Xcode-projektet
+  och målet heter likadant. Se [AppStore/README.md](AppStore/README.md).
+- MIDI-filer i `LocalExamples` följer med appen. Lägg bara filer där som får spridas, och undanta övriga från
+  release-bygget med `EXCLUDED_SOURCE_FILE_NAMES`.
 - Språk: svenska, engelska, tyska, franska och kinesiska (förenklad). Följer enhetens språk, annars engelska.
 - Notnamn: svenska (C D E F G A **H**, B = Bb), engelska eller do ré mi (mitt-C = Do3). Svenska och tyska börjar
   med H, franska med do ré mi och övriga språk med B.
@@ -84,4 +88,4 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   sextondelar och trioler, och varje system visas enstämmigt. Upptakt känns inte igen, så takterna kan ligga förskjutna.
 - Fingersättning visas inte.
 - Ljudet i enheten är en enkel synt; en riktig pianoljudbank (SF2) vore bättre.
-- "Öppna i Pianoskola" från andra appar stöds inte; filer väljs inifrån appen.
+- "Öppna i Follow The Tune" från andra appar stöds inte; filer väljs inifrån appen.

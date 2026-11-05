@@ -1,4 +1,4 @@
-# Pianoskola: designmall
+# Follow The Tune: designmall
 
 Gäller allt gränssnitt i appen. Följ mallen när du ändrar eller lägger till något. Behövs något
 som mallen inte täcker: lägg till det här i samma ändring, så att mallen och koden alltid stämmer.
@@ -86,6 +86,7 @@ det då i `Design/` och i listan här.
 |---|---|
 | `GoldButtonStyle` | Vyns huvudval |
 | `QuietButtonStyle` | Övriga knappar |
+| `PasteButton` | Klistra in. Apples egen knapp, som läser urklipp utan att iOS frågar om lov. Kapsel med `Theme.surfaceRaised` som ton |
 | `RoundButtonStyle` | Knappar med bara en symbol. `prominent: true` för spela-knappen |
 | `ToggleChip` | Av och på, till exempel metronom |
 | `ChipLabel` | Utseendet på små val och menyknappar |
@@ -187,7 +188,7 @@ det man gör i appen och det man får för det.
 - Ändra inte färger, proportioner eller delar, och lägg inget ovanpå märket.
 - Lämna fritt utrymme runt märket på minst en fjärdedel av dess bredd.
 - Minsta storlek är 24 pt.
-- Namnet skrivs "Pianoskola", i SF Rounded heavy.
+- Namnet skrivs "Follow The Tune", i SF Rounded heavy.
 
 Allt genereras av ett skript. Ändra där och kör det från repots rot:
 

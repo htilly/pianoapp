@@ -1,40 +1,65 @@
 {
-  "sourceLanguage": "sv",
-  "strings": {
-    "NSBluetoothAlwaysUsageDescription": {
-      "localizations": {
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pianoskola använder Bluetooth för att ansluta till ditt MIDI-piano."
+  "sourceLanguage" : "sv",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Follow The Tune"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Follow The Tune"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Always Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune verwendet Bluetooth, um eine Verbindung zu deinem MIDI-Klavier herzustellen."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pianoskola uses Bluetooth to connect to your MIDI piano."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune uses Bluetooth to connect to your MIDI piano."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pianoskola verwendet Bluetooth, um eine Verbindung zu deinem MIDI-Klavier herzustellen."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune utilise le Bluetooth pour se connecter à ton piano MIDI."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pianoskola utilise le Bluetooth pour se connecter à ton piano MIDI."
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pianoskola 使用蓝牙连接你的 MIDI 钢琴。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune 使用蓝牙连接你的 MIDI 钢琴。"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

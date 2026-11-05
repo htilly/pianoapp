@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Ritar Pianoskolas logga och skriver alla filer som hör till den.
+// Ritar loggan för Follow The Tune och skriver alla filer som hör till den.
 // Geometrin finns bara här, så ändra loggan här och kör om skriptet:
 //
 //     swift Branding/generate-logo.swift
@@ -181,7 +181,7 @@ func renderIcon(palette: LogoPalette, to path: String) {
 
 /// Märke och ordbild bredvid varandra, på genomskinlig botten. Texten är ljus: bara för mörka ytor.
 func renderLockup(to path: String) {
-    let height = 400, width = 1500
+    let height = 400, width = 2060
     let ctx = makeContext(width: width, height: height, opaque: false)
     ctx.saveGState()
     let s: CGFloat = 400 / 1024
@@ -194,7 +194,7 @@ func renderLockup(to path: String) {
 
     let base = NSFont.systemFont(ofSize: 190, weight: .heavy)
     let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 190) } ?? base
-    let text = NSAttributedString(string: "Pianoskola", attributes: [
+    let text = NSAttributedString(string: "Follow The Tune", attributes: [
         .font: font, .foregroundColor: NSColor(srgbRed: 0xF7 / 255, green: 0xF2 / 255, blue: 0xE6 / 255, alpha: 1),
     ])
     let line = CTLineCreateWithAttributedString(text)
@@ -230,7 +230,7 @@ func writeSVG(to path: String) {
         "<path d=\"M\(num($0.minX)) \(num($0.minY))H\(num($0.maxX))V\(num($0.maxY - 28))a28 28 0 0 1-28 28H\(num($0.minX + 28))a28 28 0 0 1-28-28Z\" fill=\"url(#black)\"/>"
     }.joined(separator: "\n    ")
     let svg = """
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Pianoskola">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Follow The Tune">
       <defs>
     \(grad("bg", p.backgroundTop, p.backgroundBottom, 0, 760))
     \(grad("key", p.keyTop, p.keyBottom, keysTop, 1024))
