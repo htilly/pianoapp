@@ -7,7 +7,7 @@ struct BluetoothMIDIView: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UINavigationController {
         let central = CABTMIDICentralViewController()
-        central.title = "Bluetooth-MIDI"
+        central.title = String(localized: "Bluetooth-MIDI")
         central.navigationItem.rightBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .done,
             target: context.coordinator,

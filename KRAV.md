@@ -52,7 +52,9 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   Bästa resultat och antal spelningar sparas per låt.
 
 ### Övrigt
-- Svenska notnamn (C D E F G A **H**, B = Bb) eller engelska.
+- Språk: svenska, engelska, tyska, franska och kinesiska (förenklad). Följer enhetens språk, annars engelska.
+- Notnamn: svenska (C D E F G A **H**, B = Bb), engelska eller do ré mi (mitt-C = Do3). Svenska och tyska börjar
+  med H, franska med do ré mi och övriga språk med B.
 - Inbyggda låtar: C-durskala, Blinka lilla stjärna, Mary Had a Little Lamb, Glädjens sång,
   Jingle Bells, Für Elise (början) – flera med två händer.
 - Låtar sparas lokalt (JSON i appens dokumentmapp). Inget konto, ingen nätverkstrafik.

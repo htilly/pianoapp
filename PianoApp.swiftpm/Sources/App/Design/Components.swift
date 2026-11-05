@@ -69,7 +69,7 @@ struct RoundButtonStyle: ButtonStyle {
 
 /// Av/på-knapp, t.ex. metronom. Lyser guld när den är på.
 struct ToggleChip: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     @Binding var isOn: Bool
     /// Bara symbolen syns; titeln läses upp av VoiceOver.
@@ -90,7 +90,7 @@ struct ToggleChip: View {
 
 /// Utseendet på små val: symbol och eventuell text i en kapsel.
 struct ChipLabel: View {
-    var title: String?
+    var title: LocalizedStringKey?
     let systemImage: String
     var active = false
     var height: CGFloat = 44
@@ -129,7 +129,7 @@ struct PillPicker<Value: Hashable>: View {
         var dot: Color?
     }
 
-    let label: String
+    let label: LocalizedStringKey
     let items: [Item]
     @Binding var selection: Value
 
@@ -181,11 +181,11 @@ struct PillPicker<Value: Hashable>: View {
 
 /// Reglage i appens stil. Hela höjden går att trycka på, så det är lätt att träffa.
 struct PianoSlider: View {
-    let label: String
+    let label: LocalizedStringKey
     @Binding var value: Double
     let range: ClosedRange<Double>
     var step: Double = 0.05
-    var valueText: String?
+    var valueText: LocalizedStringKey?
 
     @GestureState private var dragging = false
 
@@ -235,8 +235,8 @@ struct PianoSlider: View {
 
 /// En grupp rader med rubrik och förklarande text.
 struct PanelGroup<Content: View>: View {
-    var title: String?
-    var footer: String?
+    var title: LocalizedStringKey?
+    var footer: LocalizedStringKey?
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -324,7 +324,7 @@ struct MIDIStatusBadge: View {
     var compact = false
 
     private var name: String {
-        midi.isConnected ? (midi.sources.first?.name ?? "Piano") : "Inget piano"
+        midi.isConnected ? (midi.sources.first?.name ?? String(localized: "Piano")) : String(localized: "Inget piano")
     }
 
     var body: some View {
@@ -367,10 +367,11 @@ struct LogoMark: View {
 
 enum DeviceName {
     /// "iPaden" eller "iPhonen", för texter om ljud och anslutning.
+    /// På andra språk är det bara enhetens namn, och artikeln står i den översatta meningen.
     static var definite: String {
-        UIDevice.current.userInterfaceIdiom == .pad ? "iPaden" : "iPhonen"
+        UIDevice.current.userInterfaceIdiom == .pad ? String(localized: "iPaden") : String(localized: "iPhonen")
     }
     static var genitive: String {
-        UIDevice.current.userInterfaceIdiom == .pad ? "iPadens" : "iPhonens"
+        UIDevice.current.userInterfaceIdiom == .pad ? String(localized: "iPadens") : String(localized: "iPhonens")
     }
 }

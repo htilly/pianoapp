@@ -13,6 +13,7 @@ import AppleProductTypes
 
 let package = Package(
     name: "Pianoskola",
+    defaultLocalization: "sv",
     platforms: [
         .iOS("17.0")
     ],

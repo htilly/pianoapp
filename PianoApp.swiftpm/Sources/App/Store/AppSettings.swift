@@ -12,10 +12,10 @@ enum SoundOutput: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .automatic: return "Automatiskt"
-        case .piano: return "Pianot"
-        case .device: return "iPaden"
-        case .both: return "Båda"
+        case .automatic: return String(localized: "Automatiskt")
+        case .piano: return String(localized: "Pianot")
+        case .device: return String(localized: "iPaden")
+        case .both: return String(localized: "Båda")
         }
     }
 }
@@ -36,13 +36,20 @@ final class AppSettings {
     init() {
         let d = UserDefaults.standard
         soundOutput = SoundOutput(rawValue: d.string(forKey: "soundOutput") ?? "") ?? .automatic
-        noteNaming = NoteNaming(rawValue: d.string(forKey: "noteNaming") ?? "") ?? .swedish
+        noteNaming = NoteNaming(rawValue: d.string(forKey: "noteNaming") ?? "") ?? Self.defaultNoteNaming
         showNoteNames = d.object(forKey: "showNoteNames") as? Bool ?? true
         showKeyLabels = d.object(forKey: "showKeyLabels") as? Bool ?? true
         fallSpeed = d.object(forKey: "fallSpeed") as? Double ?? 160
         hitWindow = d.object(forKey: "hitWindow") as? Double ?? 0.18
         volume = d.object(forKey: "volume") as? Double ?? 0.8
         playerName = d.string(forKey: "playerName") ?? ""
+    }
+
+    /// Svenska och tyska säger H där engelska och kinesiska säger B, och franska säger do ré mi.
+    private static var defaultNoteNaming: NoteNaming {
+        let language = Bundle.main.preferredLocalizations.first ?? "sv"
+        if language.hasPrefix("fr") { return .solfege }
+        return language.hasPrefix("sv") || language.hasPrefix("de") ? .swedish : .english
     }
 
     private func save(_ key: String, _ value: Any) {

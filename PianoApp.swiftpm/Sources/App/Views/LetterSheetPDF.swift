@@ -316,7 +316,8 @@ enum LetterSheetPDF {
     private static func drawLetters(_ chord: LetterSheet.Chord, x: CGFloat, top: CGFloat) {
         for (i, pitch) in chord.pitches.reversed().enumerated() {
             let text = NSAttributedString(string: pitch.name, attributes: [
-                .font: UIFont.systemFont(ofSize: 13, weight: .bold),
+                // Långa namn som Sol♯ blir mindre, så att de inte krockar med grannen.
+                .font: UIFont.systemFont(ofSize: pitch.name.count > 3 ? 11 : 13, weight: .bold),
                 .foregroundColor: UIColor.black
             ])
             text.draw(at: CGPoint(x: x - text.size().width / 2, y: top + CGFloat(i) * letterHeight))

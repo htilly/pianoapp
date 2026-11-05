@@ -92,6 +92,7 @@ struct LibraryView: View {
             .font(.system(narrow ? .subheadline : .title3, design: .rounded, weight: .medium))
             .foregroundStyle(Theme.muted)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 
     /// På smal skärm får underrubriken en egen rad, så att den inte klipps av knapparna.
@@ -291,9 +292,9 @@ private struct SongFacts: View {
 
     private var hands: (text: String, colors: [Color]) {
         let parts = Set(song.notes.map(\.part))
-        if parts.contains(.left) && parts.contains(.right) { return ("Två händer", [Palette.left, Palette.right]) }
-        if parts.contains(.left) { return ("Vänster hand", [Palette.left]) }
-        return ("Höger hand", [Palette.right])
+        if parts.contains(.left) && parts.contains(.right) { return (String(localized: "Två händer"), [Palette.left, Palette.right]) }
+        if parts.contains(.left) { return (String(localized: "Vänster hand"), [Palette.left]) }
+        return (String(localized: "Höger hand"), [Palette.right])
     }
 
     private var duration: String {

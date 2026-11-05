@@ -197,10 +197,12 @@ struct PracticeView: View {
                         .font(.system(.title3, design: .rounded, weight: .heavy))
                         .foregroundStyle(Theme.ivory)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Text(modeHint)
                         .font(.system(.footnote, design: .rounded))
                         .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                 }
                 .padding(.leading, 4)
                 Spacer(minLength: 8)
@@ -245,9 +247,9 @@ struct PracticeView: View {
     private var handPicker: some View {
         let parts = controller.availableParts
         var items: [PillPicker<String>.Item] = []
-        if parts.contains(.left) { items.append(.init(value: "left", title: "Vänster", dot: Palette.left)) }
-        if parts.contains(.left) && parts.contains(.right) { items.append(.init(value: "both", title: "Båda")) }
-        if parts.contains(.right) { items.append(.init(value: "right", title: "Höger", dot: Palette.right)) }
+        if parts.contains(.left) { items.append(.init(value: "left", title: String(localized: "Vänster"), dot: Palette.left)) }
+        if parts.contains(.left) && parts.contains(.right) { items.append(.init(value: "both", title: String(localized: "Båda"))) }
+        if parts.contains(.right) { items.append(.init(value: "right", title: String(localized: "Höger"), dot: Palette.right)) }
         return PillPicker(label: "Hand", items: items, selection: handBinding)
             .disabled(controller.config.mode == .listen || parts.count < 2)
     }
@@ -309,6 +311,7 @@ struct PracticeView: View {
                     .font(.system(.headline, design: .rounded, weight: .heavy))
                     .foregroundStyle(Theme.ivory)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
                 ScoreBadge(score: controller.score, mode: controller.config.mode, compact: true)
             }
@@ -441,7 +444,7 @@ struct PracticeView: View {
         }
     }
 
-    private var modeShortLabel: String {
+    private var modeShortLabel: LocalizedStringKey {
         switch controller.config.mode {
         case .listen: return "Lyssna"
         case .wait: return "Vänta"
@@ -449,7 +452,7 @@ struct PracticeView: View {
         }
     }
 
-    private var handShortLabel: String {
+    private var handShortLabel: LocalizedStringKey {
         switch handKey(controller.config.hands) {
         case "right": return "Höger"
         case "left": return "Vänster"
@@ -463,13 +466,13 @@ struct PracticeView: View {
         controller.config.loop != nil || controller.loopStartCandidate != nil
     }
 
-    private var loopLabel: String {
+    private var loopLabel: LocalizedStringKey {
         if controller.config.loop != nil { return "Sluta loopa" }
         if controller.loopStartCandidate != nil { return "Sätt slut" }
         return "Loopa"
     }
 
-    private var modeHint: String {
+    private var modeHint: LocalizedStringKey {
         switch controller.config.mode {
         case .wait: return "Låten väntar på dig vid varje ton. Ta den tid du behöver."
         case .playAlong: return "Låten går i jämn takt. Träffa när noten når linjen."
@@ -659,11 +662,11 @@ struct ScoreBadge: View {
         if mode != .listen {
             HStack(spacing: compact ? 7 : 12) {
                 StarsView(stars: score.stars, size: compact ? 12 : 17)
-                count(score.hits, "checkmark", Palette.correct, label: "rätt")
+                count(score.hits, "checkmark", Palette.correct, label: "\(score.hits) rätt")
                 if mode == .playAlong && !compact {
-                    count(score.misses, "circle.dashed", Theme.muted, label: "missade")
+                    count(score.misses, "circle.dashed", Theme.muted, label: "\(score.misses) missade")
                 }
-                count(score.wrong, "xmark", Palette.wrong, label: "fel")
+                count(score.wrong, "xmark", Palette.wrong, label: "\(score.wrong) fel")
             }
             .font(.system(compact ? .caption : .headline, design: .rounded, weight: .bold).monospacedDigit())
             .padding(.horizontal, compact ? 10 : 14)
@@ -673,13 +676,13 @@ struct ScoreBadge: View {
         }
     }
 
-    private func count(_ n: Int, _ icon: String, _ color: Color, label: String) -> some View {
+    private func count(_ n: Int, _ icon: String, _ color: Color, label: LocalizedStringKey) -> some View {
         HStack(spacing: 3) {
             Image(systemName: icon).font(.system(size: compact ? 10 : 13, weight: .heavy))
             Text("\(n)")
         }
         .foregroundStyle(color)
         .accessibilityElement()
-        .accessibilityLabel("\(n) \(label)")
+        .accessibilityLabel(label)
     }
 }

@@ -132,7 +132,7 @@ struct ResultView: View {
         .accessibilityLabel("Träffsäkerhet \(Int((score.accuracy * 100).rounded())) procent")
     }
 
-    private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
+    private func stat(_ value: String, _ label: LocalizedStringKey, _ color: Color) -> some View {
         VStack(spacing: 1) {
             Text(value)
                 .font(.system(.title2, design: .rounded, weight: .heavy).monospacedDigit())
@@ -183,7 +183,7 @@ struct ResultView: View {
 
     // MARK: - Texter
 
-    private var headline: String {
+    private var headline: LocalizedStringKey {
         if score.mode == .listen { return "Låten är slut" }
         switch score.stars {
         case 3: return "Fantastiskt!"
@@ -193,7 +193,7 @@ struct ResultView: View {
         }
     }
 
-    private var tip: String {
+    private var tip: LocalizedStringKey {
         switch score.stars {
         case 3:
             return speed < 1 ? "Prova att höja tempot en bit nästa gång!" : "Du kan den här! Prova Spela med-läget eller en ny låt."

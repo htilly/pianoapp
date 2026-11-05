@@ -13,6 +13,9 @@ struct StoredSong: Codable, Identifiable, Hashable {
     var bestStars: Int = 0
     var bestAccuracy: Double = 0
     var timesPlayed: Int = 0
+    /// Om man själv döpt om en exempellåt. Då behåller den namnet på alla språk.
+    /// Valfri, så att låtar sparade av äldre versioner går att läsa.
+    var isRenamed: Bool?
 }
 
 @MainActor
@@ -72,7 +75,9 @@ final class SongStore {
 
     func update(_ song: StoredSong) {
         guard let i = songs.firstIndex(where: { $0.id == song.id }) else { return }
+        let renamed = songs[i].title != song.title
         songs[i] = song
+        if renamed { songs[i].isRenamed = true }
         save()
     }
 
@@ -128,6 +133,7 @@ final class SongStore {
         var changed = false
         for (i, ex) in ExampleSongs.all.enumerated() where !hidden.contains(ex.id) {
             if let existing = songs.firstIndex(where: { $0.id == ex.id }) {
+                if updateExampleTitle(at: existing, abc: ex.abc) { changed = true }
                 // Uppdatera noterna om de ändrats i en ny version av appen.
                 if songs[existing].source != ex.abc {
                     songs[existing].source = ex.abc
@@ -137,12 +143,31 @@ final class SongStore {
                 continue
             }
             guard let parsed = try? ABCParser.parse(ex.abc) else { continue }
-            let s = StoredSong(id: ex.id, title: parsed.title, format: .abc, source: ex.abc, isExample: true)
+            let s = StoredSong(id: ex.id, title: Self.localizedExampleTitle(parsed.title), format: .abc,
+                               source: ex.abc, isExample: true, isRenamed: false)
             songs.insert(s, at: min(i, songs.count))
             changed = true
         }
         if addLocalExamples(hidden: hidden) { changed = true }
         if changed { save() }
+    }
+
+    /// Exempellåtarna heter det de heter på appens språk, tills man döper om dem själv.
+    private func updateExampleTitle(at index: Int, abc: String) -> Bool {
+        guard let original = (try? ABCParser.parse(abc))?.title else { return false }
+        let before = songs[index]
+        // Äldre versioner sparade alltid det svenska namnet, så allt annat är ett eget namn.
+        if songs[index].isRenamed == nil {
+            songs[index].isRenamed = songs[index].title != original
+        }
+        if songs[index].isRenamed == false {
+            songs[index].title = Self.localizedExampleTitle(original)
+        }
+        return songs[index] != before
+    }
+
+    private static func localizedExampleTitle(_ title: String) -> String {
+        Bundle.main.localizedString(forKey: title, value: title, table: nil)
     }
 
     /// MIDI-filer från den git-ignorerade mappen LocalExamples, som Xcode lägger i appen.

@@ -95,10 +95,14 @@
 				};
 			};
 			buildConfigurationList = A1000000000000000000000B /* Build configuration list for PBXProject "Pianoskola" */;
-			developmentRegion = sv;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				sv,
+				en,
+				de,
+				fr,
+				"zh-Hans",
 				Base,
 			);
 			mainGroup = A10000000000000000000004;

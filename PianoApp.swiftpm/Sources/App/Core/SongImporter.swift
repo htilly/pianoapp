@@ -30,7 +30,9 @@ public enum SongImporter {
             var firstError: Error?
             for (i, tune) in tunes.enumerated() {
                 do {
-                    let song = try ABCParser.parse(tune, fallbackTitle: tunes.count > 1 ? "ABC-låt \(i + 1)" : "ABC-låt")
+                    let song = try ABCParser.parse(tune, fallbackTitle: tunes.count > 1
+                        ? String.localizedStringWithFormat(NSLocalizedString("ABC-låt %d", comment: ""), i + 1)
+                        : NSLocalizedString("ABC-låt", comment: ""))
                     result.append(ImportedSong(format: .abc, source: tune, song: song))
                 } catch {
                     if firstError == nil { firstError = error }
@@ -54,7 +56,7 @@ public enum SongImporter {
         return try importText(text)
     }
 
-    public static func importMIDI(_ data: Data, title: String = "MIDI-låt") throws -> ImportedSong {
+    public static func importMIDI(_ data: Data, title: String = NSLocalizedString("MIDI-låt", comment: "")) throws -> ImportedSong {
         let song = try MIDIFileParser.parse(data, fallbackTitle: title)
         return ImportedSong(format: .midi, source: data.base64EncodedString(), song: song)
     }
@@ -66,7 +68,7 @@ public enum SongImporter {
             return try ABCParser.parse(source, fallbackTitle: title)
         case .midi:
             guard let data = Data(base64Encoded: source, options: .ignoreUnknownCharacters) else {
-                throw SongImportError.invalidMIDI("felaktig base64")
+                throw SongImportError.invalidMIDI(NSLocalizedString("felaktig base64", comment: ""))
             }
             return try MIDIFileParser.parse(data, fallbackTitle: title)
         }
