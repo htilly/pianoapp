@@ -107,9 +107,15 @@ PianoApp.swiftpm/
     MIDI/                       CoreMIDI (USB/Bluetooth) och Bluetooth-parkoppling
     Audio/                      Inbyggd pianosynt och metronomklick
     Store/                      Sparade låtar och inställningar
+    Design/                     Färger, knappar och andra delade komponenter
     Views/                      SwiftUI-vyer
+    Assets.xcassets/            Appikon, logga och färger (genereras av Branding/generate-logo.swift)
   Tests/PianoCoreTests/         Enhetstester för kärnan
 ```
+
+## Utseende
+
+Regler för färger, typografi, knappar och logga finns i [DESIGN.md](DESIGN.md).
 
 ## Utveckling
 

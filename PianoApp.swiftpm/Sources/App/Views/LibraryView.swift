@@ -76,34 +76,52 @@ struct LibraryView: View {
 
     // MARK: - Delar
 
+    private var title: some View {
+        Text(settings.playerName.isEmpty ? "Pianoskola" : "Hej \(settings.playerName)!")
+            .font(.system(narrow ? .title : .largeTitle, design: .rounded, weight: .heavy))
+            .foregroundStyle(Theme.ivory)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var subtitle: some View {
+        Text("Vad vill du spela idag?")
+            .font(.system(narrow ? .subheadline : .title3, design: .rounded, weight: .medium))
+            .foregroundStyle(Theme.muted)
+            .lineLimit(1)
+    }
+
+    /// På smal skärm får underrubriken en egen rad, så att den inte klipps av knapparna.
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(settings.playerName.isEmpty ? "Pianoskola" : "Hej \(settings.playerName)!")
-                    .font(.system(narrow ? .title : .largeTitle, design: .rounded, weight: .heavy))
-                    .foregroundStyle(Theme.ivory)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text("Vad vill du spela idag?")
-                    .font(.system(narrow ? .subheadline : .title3, design: .rounded, weight: .medium))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                LogoMark(size: narrow ? 44 : 64)
+                    .padding(.trailing, 2)
+                if narrow {
+                    title
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                        subtitle
+                    }
+                }
+                Spacer(minLength: 8)
+                Button { showSettings = true } label: { MIDIStatusBadge(compact: narrow) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Öppnar inställningarna")
+                Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
+                    .buttonStyle(RoundButtonStyle())
+                    .accessibilityLabel("Inställningar")
+                if narrow {
+                    Button { showImport = true } label: { Image(systemName: "plus") }
+                        .buttonStyle(RoundButtonStyle(prominent: true))
+                        .accessibilityLabel("Lägg till låt")
+                } else {
+                    Button { showImport = true } label: { Label("Lägg till låt", systemImage: "plus") }
+                        .buttonStyle(GoldButtonStyle())
+                }
             }
-            Spacer(minLength: 8)
-            Button { showSettings = true } label: { MIDIStatusBadge(compact: narrow) }
-                .buttonStyle(.plain)
-                .accessibilityHint("Öppnar inställningarna")
-            Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
-                .buttonStyle(RoundButtonStyle())
-                .accessibilityLabel("Inställningar")
-            if narrow {
-                Button { showImport = true } label: { Image(systemName: "plus") }
-                    .buttonStyle(RoundButtonStyle(prominent: true))
-                    .accessibilityLabel("Lägg till låt")
-            } else {
-                Button { showImport = true } label: { Label("Lägg till låt", systemImage: "plus") }
-                    .buttonStyle(GoldButtonStyle())
-            }
+            if narrow { subtitle }
         }
     }
 

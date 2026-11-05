@@ -348,6 +348,21 @@ struct MIDIStatusBadge: View {
     }
 }
 
+// MARK: - Logga
+
+/// Appens märke. Se DESIGN.md för hur det får användas.
+struct LogoMark: View {
+    var size: CGFloat = 44
+
+    var body: some View {
+        Image("LogoMark")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Enhetsnamn
 
 enum DeviceName {
