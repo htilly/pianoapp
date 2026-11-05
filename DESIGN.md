@@ -96,6 +96,7 @@ det då i `Design/` och i listan här.
 | `ScoreBadge` | Poäng under spelet |
 | `PianoRollCover` | Låtens omslag, ritat från låtens noter |
 | `LogoMark` | Loggan i appen |
+| `CardActionLabel` | Små runda knappar ovanpå ett låtomslag |
 
 Ark visas med `.pianoSheet()` och deras navigeringsrad med `.pianoNavigationBar()`.
 
@@ -109,6 +110,11 @@ Menyer (`Menu` med `Picker`) får behålla systemets utseende. Det gäller ocks�
 - En tangent lyser i handens färg när den ska spelas, och blir grön eller rosa när man trycker på den.
 - Träfflinjen är elfenben, och guld när låten väntar på att man spelar.
 - Klaviaturens geometri och interaktion ändras i `KeyboardLayout` och `KeyboardView`, inte i vyerna runt.
+
+## Utskrift
+
+Bokstavsbladet (`LetterSheetPDF`) är papper och följer inte det mörka temat: svart text på vit botten,
+för att spara bläck och gå att läsa. Förhandsvisningen runt bladet följer mallen.
 
 ## iPad och iPhone
 
@@ -171,8 +177,8 @@ Allt genereras av ett skript. Ändra där och kör det från repots rot:
 swift Branding/generate-logo.swift
 ```
 
-Skriptet skriver också appikonen (även den tonade varianten), `LogoMark` och `LaunchLogo` i
-`Assets.xcassets`. Startskärmen visar märket i 160 pt mitt på `inkDeep` och är inställd i
+Skriptet skriver också appikonen (även den tonade varianten), `LogoMark` och `LaunchMark` i
+`Assets.xcassets`. Startskärmen är inställd att visa märket i 240 pt mitt på `inkDeep`, i
 `PianoApp.swiftpm/Info.plist`.
 
 ## Innan du är klar

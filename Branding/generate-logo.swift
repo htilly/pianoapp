@@ -179,24 +179,6 @@ func renderIcon(palette: LogoPalette, to path: String) {
     writePNG(ctx, to: path)
 }
 
-/// Startskärmens märke i vektor, 160 pt.
-func renderLaunchPDF(to path: String) {
-    let url = URL(fileURLWithPath: path)
-    try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    var box = CGRect(x: 0, y: 0, width: 160, height: 160)
-    let ctx = CGContext(url as CFURL, mediaBox: &box, nil)!
-    ctx.beginPDFPage(nil)
-    ctx.translateBy(x: 0, y: 160)
-    ctx.scaleBy(x: 160.0 / 1024, y: -160.0 / 1024)
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 0, y: 0, width: 1024, height: 1024),
-                       cornerWidth: 230, cornerHeight: 230, transform: nil))
-    ctx.clip()
-    drawMark(ctx, palette: LogoPalette(), background: true)
-    ctx.endPDFPage()
-    ctx.closePDF()
-    print("skrev \(path)")
-}
-
 /// Märke och ordbild bredvid varandra, på genomskinlig botten. Texten är ljus: bara för mörka ytor.
 func renderLockup(to path: String) {
     let height = 400, width = 1500
@@ -279,7 +261,8 @@ let assets = "PianoApp.swiftpm/Sources/App/Assets.xcassets"
 renderIcon(palette: LogoPalette(), to: "\(assets)/AppIcon.appiconset/icon-1024.png")
 renderIcon(palette: tintedPalette, to: "\(assets)/AppIcon.appiconset/icon-1024-tinted.png")
 renderRounded(size: 512, to: "\(assets)/LogoMark.imageset/logo-mark.png")
-renderLaunchPDF(to: "\(assets)/LaunchLogo.imageset/launch-logo.pdf")
+// Startskärmens märke: en bild utan skala, så 240 px blir 240 pt.
+renderRounded(size: 240, to: "\(assets)/LaunchMark.imageset/launch-mark.png")
 renderRounded(size: 1024, to: "Branding/logo-mark.png")
 renderIcon(palette: LogoPalette(), to: "Branding/logo-icon-1024.png")
 renderLockup(to: "Branding/logo-lockup.png")

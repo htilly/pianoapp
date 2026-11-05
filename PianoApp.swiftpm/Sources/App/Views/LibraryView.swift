@@ -9,6 +9,7 @@ struct LibraryView: View {
     @State private var showSettings = false
     @State private var editing: StoredSong?
     @State private var renaming: StoredSong?
+    @State private var printing: StoredSong?
     @State private var newName = ""
     @State private var path: [StoredSong] = []
 
@@ -39,6 +40,7 @@ struct LibraryView: View {
                             FeaturedSongCard(song: featured, height: short ? 150 : (narrow ? 200 : 280))
                         }
                         .buttonStyle(CardPressStyle())
+                        .overlay(alignment: .topTrailing) { cardActions(featured, showMenu: true) }
                         .contextMenu { songMenu(featured) }
                     }
                     grid
@@ -60,6 +62,7 @@ struct LibraryView: View {
             .sheet(isPresented: $showImport) { ImportView().pianoSheet() }
             .sheet(isPresented: $showSettings) { SettingsView().pianoSheet() }
             .sheet(item: $editing) { song in HandEditSheet(stored: song).pianoSheet() }
+            .sheet(item: $printing) { song in PrintLettersView(stored: song).pianoSheet() }
             .alert("Byt namn", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
                 TextField("Namn", text: $newName)
                 Button("Spara") {
@@ -132,6 +135,7 @@ struct LibraryView: View {
                     SongCard(song: song, onMenu: { AnyView(songMenu(song)) })
                 }
                 .buttonStyle(CardPressStyle())
+                .overlay(alignment: .topTrailing) { cardActions(song, showMenu: false) }
                 .contextMenu { songMenu(song) }
             }
             Button { showImport = true } label: { AddSongTile() }
@@ -139,8 +143,26 @@ struct LibraryView: View {
         }
     }
 
+    /// Knappar ovanpå omslaget. De ligger utanför kortets länk, så att ett tryck inte öppnar låten.
+    private func cardActions(_ song: StoredSong, showMenu: Bool) -> some View {
+        HStack(spacing: 0) {
+            Button { printing = song } label: { CardActionLabel(systemImage: "printer.fill") }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Skriv ut \(song.title) som bokstäver")
+            if showMenu {
+                Menu { songMenu(song) } label: { CardActionLabel(systemImage: "ellipsis") }
+                    .accessibilityLabel("Mer för \(song.title)")
+            } else {
+                // Plats för kortets egen meny.
+                Color.clear.frame(width: 44, height: 44).allowsHitTesting(false)
+            }
+        }
+        .padding(showMenu ? 6 : 0)
+    }
+
     @ViewBuilder
     private func songMenu(_ song: StoredSong) -> some View {
+        Button { printing = song } label: { Label("Skriv ut bokstäver", systemImage: "printer") }
         Button { editing = song } label: { Label("Ändra händer", systemImage: "hand.raised") }
         Button { newName = song.title; renaming = song } label: { Label("Byt namn", systemImage: "pencil") }
         Button(role: .destructive) { store.delete(song) } label: { Label("Ta bort", systemImage: "trash") }
@@ -222,15 +244,7 @@ struct SongCard: View {
             PianoRollCover(song: parsed)
                 .frame(height: 104)
                 .overlay(alignment: .topTrailing) {
-                    Menu { onMenu() } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(Theme.ivory)
-                            .frame(width: 32, height: 32)
-                            .background(Theme.inkDeep.opacity(0.7), in: Circle())
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
+                    Menu { onMenu() } label: { CardActionLabel(systemImage: "ellipsis") }
                     .accessibilityLabel("Mer för \(song.title)")
                 }
             VStack(alignment: .leading, spacing: 6) {
@@ -253,6 +267,21 @@ struct SongCard: View {
         .background(Theme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+/// Liten rund knapp ovanpå omslaget, med en tryckyta på 44 pt.
+private struct CardActionLabel: View {
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 14, weight: .bold))
+            .foregroundStyle(Theme.ivory)
+            .frame(width: 32, height: 32)
+            .background(Theme.inkDeep.opacity(0.7), in: Circle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 
