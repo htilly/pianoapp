@@ -27,6 +27,8 @@ final class PracticeController {
     /// A–B-loop som håller på att väljas.
     private(set) var loopStartCandidate: Double?
     private(set) var isScrubbing = false
+    /// Noter som nyss spelats rätt och syns ovanför klaviaturen.
+    private(set) var noteBursts: [NoteBurst] = []
     var showResult = false
 
     @ObservationIgnored private let engine: PracticeEngine
@@ -37,6 +39,7 @@ final class PracticeController {
     @ObservationIgnored private var linkTarget: DisplayLinkTarget?
     @ObservationIgnored private var resumeAfterScrub = false
     @ObservationIgnored private var scrubAnchor: Double = 0
+    @ObservationIgnored private var nextBurstID = 0
     @ObservationIgnored var onFinished: ((Score) -> Void)?
 
     init(stored: StoredSong, song: Song, midi: MIDIManager, settings: AppSettings) {
@@ -93,6 +96,7 @@ final class PracticeController {
         link = nil
         linkTarget = nil
         midi.onNote = nil
+        noteBursts = []
         stopAllSound()
         UIApplication.shared.isIdleTimerDisabled = false
         sync()
@@ -101,6 +105,7 @@ final class PracticeController {
     private func tick() {
         let events = engine.update(now: CACurrentMediaTime())
         play(events)
+        removeOldBursts()
         sync()
     }
 
@@ -133,6 +138,7 @@ final class PracticeController {
     func restart() {
         play(engine.restart())
         stopAllSound()
+        noteBursts = []
         showResult = false
         sync()
     }
@@ -236,6 +242,7 @@ final class PracticeController {
             play(engine.start(now: CACurrentMediaTime()))
         }
         engine.keyDown(pitch)
+        if engine.heldKeys[pitch] == true { addBurst(pitch) }
         sync()
     }
 
@@ -246,6 +253,21 @@ final class PracticeController {
         }
         engine.keyUp(pitch)
         sync()
+    }
+
+    // MARK: - Bekräftelse
+
+    private func addBurst(_ pitch: Int) {
+        nextBurstID += 1
+        noteBursts.append(NoteBurst(id: nextBurstID, pitch: pitch, start: Date().timeIntervalSinceReferenceDate))
+        if noteBursts.count > 16 { noteBursts.removeFirst() }
+    }
+
+    private func removeOldBursts() {
+        let cutoff = Date().timeIntervalSinceReferenceDate - NoteBurst.lifetime
+        // Listan är i tidsordning, så det räcker att titta på den äldsta.
+        guard let oldest = noteBursts.first, oldest.start < cutoff else { return }
+        noteBursts.removeAll { $0.start < cutoff }
     }
 
     // MARK: - Ljud

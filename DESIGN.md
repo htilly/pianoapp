@@ -97,6 +97,7 @@ det då i `Design/` och i listan här.
 | `PianoRollCover` | Låtens omslag, ritat från låtens noter |
 | `LogoMark` | Loggan i appen |
 | `CardActionLabel` | Små runda knappar ovanpå ett låtomslag |
+| `NoteBurstView` | Noten i notsystem stiger och exploderar när man spelar rätt |
 
 Ark visas med `.pianoSheet()` och deras navigeringsrad med `.pianoNavigationBar()`.
 
@@ -109,6 +110,9 @@ Menyer (`Menu` med `Picker`) får behålla systemets utseende. Det gäller ocks�
 - Noter som inte ska spelas tonas ner till 35 %, utom i läget Lyssna där alla noter är lika viktiga.
 - En tangent lyser i handens färg när den ska spelas, och blir grön eller rosa när man trycker på den.
 - Träfflinjen är elfenben, och guld när låten väntar på att man spelar.
+- När man trycker rätt tangent stiger den riktiga noten genomskinligt ovanför tangenten: ett litet notsystem
+  med klav och noten på rätt plats. Den växer mot barnet och exploderar i grönt (`NoteBurstView`). Fel
+  tangent ger ingen effekt. Ett ackord sprids isär så att alla noter går att läsa.
 - Klaviaturens geometri och interaktion ändras i `KeyboardLayout` och `KeyboardView`, inte i vyerna runt.
 
 ## Utskrift
@@ -133,8 +137,10 @@ eller visa bara symbolen.
 ## Rörelse
 
 - Animera det som svarar på vad man gör: trycka in knappar, flytta väljaren, öppna rutor.
-- Det enda firandet är resultatet, där stjärnorna tänds en i taget.
-- Respektera `accessibilityReduceMotion`: visa slutläget direkt och låt tangenterna inte pulsera.
+- Det enda firandet är resultatet, där stjärnorna tänds en i taget. Noten som exploderar vid rätt tangent
+  är inget firande utan en bekräftelse som lär ut var noten står.
+- Respektera `accessibilityReduceMotion`: visa slutläget direkt och låt tangenterna inte pulsera. Noten vid rätt tangent
+  står då stilla och tonas bort, utan explosion.
 - Rita aldrig `Canvas` med dyra filter, eftersom övningsskärmen ritas om varje bildruta.
 
 ## Språk

@@ -90,6 +90,11 @@ struct PracticeView: View {
                         )
                         .contentShape(Rectangle())
                         .gesture(notesScrubGesture)
+                        NoteBurstView(
+                            bursts: controller.noteBursts,
+                            layout: layout,
+                            naming: settings.noteNaming
+                        )
                         statusOverlay
                     }
                     KeyboardView(
