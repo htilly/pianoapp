@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Follow The Tune">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0.0" x2="0" y2="760.0">
+      <stop offset="0" stop-color="#332E5A"/><stop offset="1" stop-color="#0E0C20"/>
+    </linearGradient>
+    <linearGradient id="key" gradientUnits="userSpaceOnUse" x1="0" y1="660.0" x2="0" y2="1024.0">
+      <stop offset="0" stop-color="#E2DCCB"/><stop offset="1" stop-color="#F7F2E6"/>
+    </linearGradient>
+    <linearGradient id="black" gradientUnits="userSpaceOnUse" x1="0" y1="660.0" x2="0" y2="880.0">
+      <stop offset="0" stop-color="#14122A"/><stop offset="1" stop-color="#2D2A47"/>
+    </linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="0" y1="366.0" x2="0" y2="634.0">
+      <stop offset="0" stop-color="#FFA566"/><stop offset="1" stop-color="#FF8A3D"/>
+    </linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="0" y1="196.0" x2="0" y2="634.0">
+      <stop offset="0" stop-color="#7DB6FF"/><stop offset="1" stop-color="#4C9BFF"/>
+    </linearGradient>
+    <linearGradient id="star" gradientUnits="userSpaceOnUse" x1="0" y1="172.0" x2="0" y2="488.0">
+      <stop offset="0" stop-color="#FFC93C"/><stop offset="1" stop-color="#F7A823"/>
+    </linearGradient>
+    <clipPath id="shape"><rect width="1024" height="1024" rx="230"/></clipPath>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect x="0.0" y="660.0" width="334.3" height="364.0" fill="url(#key)"/>
+    <rect x="348.3" y="660.0" width="327.3" height="364.0" fill="url(#key)"/>
+    <rect x="689.7" y="660.0" width="334.3" height="364.0" fill="url(#key)"/>
+    <path d="M267.3 660.0H415.3V852.0a28 28 0 0 1-28 28H295.3a28 28 0 0 1-28-28Z" fill="url(#black)"/>
+    <path d="M608.7 660.0H756.7V852.0a28 28 0 0 1-28 28H636.7a28 28 0 0 1-28-28Z" fill="url(#black)"/>
+    <rect x="89.0" y="366.0" width="150.0" height="268.0" rx="44.0" fill="url(#left)"/>
+    <rect x="785.0" y="196.0" width="150.0" height="438.0" rx="44.0" fill="url(#right)"/>
+    <polygon points="512.0,172.0 556.7,268.5 662.3,281.2 584.3,353.5 604.9,457.8 512.0,406.0 419.1,457.8 439.7,353.5 361.7,281.2 467.3,268.5" fill="url(#star)" stroke="url(#star)" stroke-width="28" stroke-linejoin="round"/>
+  </g>
+</svg>

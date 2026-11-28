@@ -1,4 +1,5 @@
 import SwiftUI
+import QuartzCore
 
 /// Laddar låten och visar övningsskärmen (eller ett fel).
 @MainActor
@@ -12,8 +13,9 @@ struct PracticeContainer: View {
         if let song = try? store.song(for: stored), !song.notes.isEmpty {
             PracticeView(stored: stored, song: song, midi: midi, settings: settings, store: store)
         } else {
-            ContentUnavailableView("Kunde inte öppna låten", systemImage: "exclamationmark.triangle",
-                                   description: Text("Noterna gick inte att läsa, eller alla spår är tysta."))
+            ContentUnavailableView("Låten gick inte att öppna", systemImage: "exclamationmark.triangle",
+                                   description: Text("Noterna gick inte att läsa, eller alla spår är tysta. Ändra händerna eller lägg till låten igen."))
+                .background(Theme.page.ignoresSafeArea())
         }
     }
 }
@@ -26,7 +28,8 @@ struct PracticeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
-    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var hideRotateHint = false
     @GestureState private var isDraggingNotes = false
     /// Var i noterna (tick) en spolning i notsystemet började.
@@ -50,33 +53,30 @@ struct PracticeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Group {
-                if isCompact { compactControls } else { controls }
+                if isPortraitPhone {
+                    portraitControls
+                } else if isCompact {
+                    landscapeControls
+                } else {
+                    regularControls
+                }
             }
-            .padding(.horizontal, isCompact ? 8 : 16)
-            .padding(.vertical, isCompact ? 4 : 8)
-            .background(.bar)
+            .padding(.horizontal, isCompact ? 10 : 18)
+            .padding(.top, isCompact ? 4 : 10)
+            .padding(.bottom, isCompact ? 2 : 6)
 
             if isPortraitPhone && !hideRotateHint {
-                HStack {
-                    Image(systemName: "rotate.right")
-                    Text("Vrid telefonen för större tangenter")
-                        .font(.footnote)
-                    Spacer()
-                    Button { hideRotateHint = true } label: { Image(systemName: "xmark") }
-                }
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(.yellow.opacity(0.9))
-                .foregroundStyle(.black)
+                rotateHint
             }
 
             GeometryReader { geo in
                 let range = KeyboardLayout.range(for: song, width: geo.size.width)
                 let layout = KeyboardLayout(lowest: range.0, highest: range.1, width: geo.size.width)
                 let keyboardHeight = min(220, max(isCompact ? 80 : 120, geo.size.height * 0.28))
+                let lit = highlights
                 let available = geo.size.height - keyboardHeight
-                let display = effectiveDisplay(available: available)
                 VStack(spacing: 0) {
-                    switch display {
+                    switch effectiveDisplay(available: available) {
                     case .notes:
                         ZStack(alignment: .bottom) {
                             scoreView(height: available)
@@ -87,14 +87,13 @@ struct PracticeView: View {
                         let scoreHeight = scoreHeight(available: available)
                         scoreView(height: scoreHeight)
                             .frame(height: scoreHeight)
-                        Rectangle().fill(.black.opacity(0.5)).frame(height: 1)
-                        fallingNotes(layout: layout)
+                        fallingNotes(layout: layout, lit: lit)
                     case .falling:
-                        fallingNotes(layout: layout)
+                        fallingNotes(layout: layout, lit: lit)
                     }
                     KeyboardView(
                         layout: layout,
-                        highlights: highlights,
+                        highlights: lit,
                         held: controller.heldKeys,
                         naming: settings.noteNaming,
                         showLabels: settings.showKeyLabels,
@@ -106,72 +105,55 @@ struct PracticeView: View {
                 }
             }
         }
-        .background(Palette.background)
-        .navigationTitle(song.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                micButton
-                MIDIStatusBadge(compact: isCompact)
+        .background(Theme.inkDeep.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay {
+            if controller.showResult {
+                ResultView(
+                    score: controller.score,
+                    title: song.title,
+                    speed: controller.config.speed,
+                    onAgain: { controller.restart() },
+                    onSlower: {
+                        controller.updateConfig { $0.speed = max(0.25, (($0.speed - 0.1) * 20).rounded() / 20) }
+                        controller.restart()
+                    },
+                    onDone: {
+                        controller.restart()
+                        dismiss()
+                    }
+                )
+                .transition(.opacity)
             }
         }
+        .animation(.easeOut(duration: 0.25), value: controller.showResult)
         .alert(micAlertTitle, isPresented: micAlertBinding) {
             Button("OK", role: .cancel) { controller.mic.stop() }
         } message: {
             Text(micAlertMessage)
         }
-        .onAppear {
-            controller.attach()
-            withAnimation(.easeInOut(duration: 0.5).repeatForever()) { pulse = true }
-        }
+        .onAppear { controller.attach() }
         .onDisappear { controller.detach() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { controller.pauseForBackground() }
+        }
         .onChange(of: isDraggingNotes) { _, dragging in
             if !dragging {
                 scoreDragAnchor = nil
                 controller.endScrub()
             }
         }
-        .sheet(isPresented: Binding(get: { controller.showResult }, set: { if !$0 { controller.restart() } })) {
-            ResultView(
-                score: controller.score,
-                title: song.title,
-                speed: controller.config.speed,
-                onAgain: { controller.restart() },
-                onSlower: {
-                    controller.updateConfig { $0.speed = max(0.25, (($0.speed - 0.1) * 20).rounded() / 20) }
-                    controller.restart()
-                },
-                onDone: {
-                    controller.restart()
-                    dismiss()
-                }
-            )
-            .presentationDetents([.medium, .large])
-        }
     }
 
     // MARK: - Mikrofon
 
     /// Lyssna på ett vanligt piano med mikrofonen (när man inte har MIDI).
-    private var micButton: some View {
-        let mic = controller.mic
-        return Button {
-            controller.toggleMic()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: mic.isOn ? "mic.fill" : "mic.slash")
-                if mic.state == .listening {
-                    Capsule()
-                        .fill(Color.green)
-                        .frame(width: 6 + 26 * mic.level, height: 6)
-                        .animation(.easeOut(duration: 0.1), value: mic.level)
-                } else if !isCompact {
-                    Text("Lyssna med mikrofon").font(.subheadline)
-                }
-            }
-        }
-        .tint(mic.isOn ? .green : nil)
-        .accessibilityLabel(mic.isOn ? "Stäng av mikrofonen" : "Lyssna på pianot med mikrofonen")
+    private func micChip(height: CGFloat) -> some View {
+        ToggleChip(title: "Lyssna med mikrofon", systemImage: "mic.fill", isOn: micBinding, iconOnly: true, height: height)
+    }
+
+    private var micBinding: Binding<Bool> {
+        Binding(get: { controller.mic.isOn }, set: { _ in controller.toggleMic() })
     }
 
     private var micAlertBinding: Binding<Bool> {
@@ -186,14 +168,14 @@ struct PracticeView: View {
         )
     }
 
-    private var micAlertTitle: String {
+    private var micAlertTitle: LocalizedStringKey {
         controller.mic.state == .denied ? "Mikrofonen är avstängd" : "Kunde inte lyssna"
     }
 
     private var micAlertMessage: String {
         switch controller.mic.state {
         case .denied:
-            return "Tillåt mikrofonen för appen under Inställningar > Integritet och säkerhet > Mikrofon om du vill att appen ska lyssna på pianot. Du kan alltid använda skärmklaviaturen eller ett MIDI-piano i stället."
+            return String(localized: "Tillåt mikrofonen för appen under Inställningar > Integritet och säkerhet > Mikrofon om du vill att appen ska lyssna på pianot. Du kan alltid använda skärmklaviaturen eller ett MIDI-piano i stället.")
         case let .failed(message):
             return message
         default:
@@ -201,12 +183,12 @@ struct PracticeView: View {
         }
     }
 
-    // MARK: - Delar
+    // MARK: - Noter
 
     /// Minsta plats som de fallande noterna behöver bredvid notsystemet.
     private static let minimumFallingHeight: CGFloat = 110
 
-    /// Får inte båda plats (liggande iPhone) visas de fallande noterna, som tidigare.
+    /// Får inte båda plats (liggande iPhone) visas de fallande noterna.
     /// Bara noter går då fortfarande att välja i menyn.
     private func effectiveDisplay(available: CGFloat) -> ScoreDisplay {
         guard settings.scoreDisplay == .both else { return settings.scoreDisplay }
@@ -221,7 +203,7 @@ struct PracticeView: View {
                    min(comfortable, available - Self.minimumFallingHeight, available * 0.6))
     }
 
-    private func fallingNotes(layout: KeyboardLayout) -> some View {
+    private func fallingNotes(layout: KeyboardLayout, lit: [Int: Color]) -> some View {
         ZStack(alignment: .top) {
             FallingNotesView(
                 song: song,
@@ -234,10 +216,17 @@ struct PracticeView: View {
                 showNames: settings.showNoteNames,
                 loop: controller.config.loop,
                 loopStartCandidate: controller.loopStartCandidate,
-                isWaiting: controller.isWaiting
+                isWaiting: controller.isWaiting,
+                dimOtherNotes: controller.config.mode != .listen,
+                litKeys: litKeys(highlights: lit)
             )
             .contentShape(Rectangle())
             .gesture(notesScrubGesture)
+            NoteBurstView(
+                bursts: controller.noteBursts,
+                layout: layout,
+                naming: settings.noteNaming
+            )
             statusOverlay
         }
     }
@@ -273,6 +262,26 @@ struct PracticeView: View {
             }
     }
 
+    /// Välj om noterna, de fallande noterna eller båda ska visas.
+    private func displayMenu(showTitle: Bool, height: CGFloat) -> some View {
+        Menu {
+            Picker("Visa", selection: Binding(
+                get: { settings.scoreDisplay },
+                set: { settings.scoreDisplay = $0 }
+            )) {
+                ForEach(ScoreDisplay.allCases) { d in
+                    Label(d.label, systemImage: d.systemImage).tag(d)
+                }
+            }
+        } label: {
+            ChipLabel(title: showTitle ? "Visa" : nil, systemImage: settings.scoreDisplay.systemImage, height: height)
+        }
+        .accessibilityLabel("Visa")
+        .accessibilityValue(settings.scoreDisplay.label)
+    }
+
+    // MARK: - Spola
+
     /// Noterna följer fingret: dra uppåt för att spola tillbaka.
     /// GestureState nollställs även om gesten avbryts, så att låten alltid fortsätter.
     private var notesScrubGesture: some Gesture {
@@ -281,6 +290,14 @@ struct PracticeView: View {
             .onChanged { value in
                 controller.scrub(by: value.translation.height / settings.fallSpeed)
             }
+    }
+
+    // MARK: - Ljus
+
+    /// Mjuk puls för tangenterna som ska spelas. Vyn ritas om varje bildruta under övningen.
+    private var pulse: Double {
+        if reduceMotion { return 1 }
+        return 0.5 + 0.5 * sin(CACurrentMediaTime() * 5)
     }
 
     private var highlights: [Int: Color] {
@@ -298,122 +315,179 @@ struct PracticeView: View {
         return out
     }
 
-    private var controls: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 14) {
-                Button {
-                    controller.togglePlay()
-                } label: {
-                    Image(systemName: controller.isRunning ? "pause.fill" : "play.fill")
-                        .font(.title.bold())
-                        .frame(width: 56, height: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.space, modifiers: [])
+    /// Färgen på skenet ovanför varje tangent: det man trycker på går före det som ska spelas.
+    private func litKeys(highlights: [Int: Color]) -> [Int: Color] {
+        var out = highlights
+        for (pitch, ok) in controller.heldKeys {
+            out[pitch] = ok ? Palette.correct : Palette.wrong
+        }
+        return out
+    }
 
-                Button {
-                    controller.restart()
-                } label: {
-                    Image(systemName: "backward.end.fill").font(.title3).frame(height: 44)
-                }
-                .buttonStyle(.bordered)
+    // MARK: - Kontroller: iPad
 
-                Picker("Läge", selection: modeBinding) {
-                    ForEach(PracticeMode.allCases, id: \.self) { m in
-                        Text(m.label).tag(m)
-                    }
+    private var regularControls: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                backButton(diameter: 44)
+                playButton(diameter: 56)
+                restartButton(diameter: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(song.title)
+                        .font(.system(.title3, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Theme.ivory)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(modeHint)
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                 }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 380)
-
+                .padding(.leading, 4)
                 Spacer(minLength: 8)
-
                 ScoreBadge(score: controller.score, mode: controller.config.mode)
+                MIDIStatusBadge()
             }
 
-            HStack(spacing: 14) {
-                handPicker
-                    .frame(maxWidth: 300)
-
-                HStack(spacing: 6) {
-                    Image(systemName: "tortoise.fill").foregroundStyle(.secondary)
-                    Slider(value: speedBinding, in: 0.25...1.5)
-                    .frame(minWidth: 120, maxWidth: 220)
-                    Image(systemName: "hare.fill").foregroundStyle(.secondary)
-                    Text("\(Int((controller.config.speed * 100).rounded())) %")
-                        .font(.body.monospacedDigit().bold())
-                        .frame(width: 56, alignment: .leading)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    modePicker
+                    handPicker
+                    Spacer(minLength: 4)
+                    tempoControl
+                    toggles
                 }
-
-                Spacer(minLength: 8)
-
-                displayMenu
-
-                Toggle(isOn: metronomeBinding) {
-                    Image(systemName: "metronome.fill")
-                }
-                .toggleStyle(.button)
-                .help("Metronom")
-
-                if controller.config.mode != .listen && !otherParts.isEmpty {
-                    Toggle(isOn: accompanimentBinding) {
-                        Label("Komp", systemImage: "music.note.list")
+                VStack(spacing: 8) {
+                    HStack(spacing: 12) {
+                        modePicker
+                        Spacer(minLength: 4)
+                        toggles
                     }
-                    .toggleStyle(.button)
-                    .help("Appen spelar den andra handen")
+                    HStack(spacing: 12) {
+                        handPicker
+                        Spacer(minLength: 4)
+                        tempoControl
+                    }
                 }
-
-                Button {
-                    controller.loopButtonTapped()
-                } label: {
-                    Label(loopLabel, systemImage: "repeat")
-                }
-                .buttonStyle(.bordered)
-                .tint(controller.config.loop != nil || controller.loopStartCandidate != nil ? .yellow : nil)
             }
 
-            ProgressSlider(controller: controller)
+            TimelineBar(controller: controller)
         }
     }
 
-    // MARK: - Kompakta kontroller (iPhone)
+    private var modePicker: some View {
+        PillPicker(
+            label: "Läge",
+            items: PracticeMode.allCases.map { .init(value: $0, title: $0.label, systemImage: icon(for: $0)) },
+            selection: modeBinding
+        )
+    }
 
-    private var compactControls: some View {
-        VStack(spacing: 2) {
+    private var handPicker: some View {
+        let parts = controller.availableParts
+        var items: [PillPicker<String>.Item] = []
+        if parts.contains(.left) { items.append(.init(value: "left", title: String(localized: "Vänster"), dot: Palette.left)) }
+        if parts.contains(.left) && parts.contains(.right) { items.append(.init(value: "both", title: String(localized: "Båda"))) }
+        if parts.contains(.right) { items.append(.init(value: "right", title: String(localized: "Höger"), dot: Palette.right)) }
+        return PillPicker(label: "Hand", items: items, selection: handBinding)
+            .disabled(controller.config.mode == .listen || parts.count < 2)
+    }
+
+    private var tempoControl: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "tortoise.fill").foregroundStyle(Theme.muted)
+            PianoSlider(label: "Tempo", value: speedBinding, range: 0.25...1.5,
+                        valueText: "\(speedPercent) procent")
+                .frame(width: 150)
+            Image(systemName: "hare.fill").foregroundStyle(Theme.muted)
+            Text("\(speedPercent) %")
+                .font(.system(.subheadline, design: .rounded, weight: .bold).monospacedDigit())
+                .foregroundStyle(Theme.ivory)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: 58, alignment: .trailing)
+        }
+    }
+
+    private var toggles: some View {
+        HStack(spacing: 8) {
+            displayMenu(showTitle: true, height: 44)
+            ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true)
+            micChip(height: 44)
+            if controller.config.mode != .listen && !otherParts.isEmpty {
+                ToggleChip(title: "Komp: appen spelar andra handen", systemImage: "music.note.list",
+                           isOn: accompanimentBinding, iconOnly: true)
+            }
+            Button {
+                controller.loopButtonTapped()
+            } label: {
+                ChipLabel(title: loopLabel, systemImage: "repeat", active: loopActive)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - Kontroller: iPhone
+
+    /// Liggande: allt på en rad, så att klaviaturen får plats.
+    private var landscapeControls: some View {
+        VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Button {
-                    controller.togglePlay()
-                } label: {
-                    Image(systemName: controller.isRunning ? "pause.fill" : "play.fill")
-                        .font(.title3.bold())
-                        .frame(width: 40, height: 30)
-                }
-                .buttonStyle(.borderedProminent)
+                backButton(diameter: 40)
+                playButton(diameter: 44)
+                restartButton(diameter: 40)
+                compactChips
+                ScoreBadge(score: controller.score, mode: controller.config.mode, compact: true)
+            }
+            TimelineBar(controller: controller, compact: true)
+        }
+    }
 
-                Button {
-                    controller.restart()
-                } label: {
-                    Image(systemName: "backward.end.fill").frame(height: 30)
-                }
-                .buttonStyle(.bordered)
+    /// Stående: titel och poäng överst, kontrollerna under.
+    private var portraitControls: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                backButton(diameter: 44)
+                Text(song.title)
+                    .font(.system(.headline, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Theme.ivory)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                ScoreBadge(score: controller.score, mode: controller.config.mode, compact: true)
+            }
+            HStack(spacing: 8) {
+                playButton(diameter: 52)
+                restartButton(diameter: 44)
+                compactChips
+            }
+            TimelineBar(controller: controller, compact: true)
+        }
+    }
 
+    private var compactChips: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
                 Menu {
                     Picker("Läge", selection: modeBinding) {
-                        ForEach(PracticeMode.allCases, id: \.self) { m in Text(m.label).tag(m) }
+                        ForEach(PracticeMode.allCases, id: \.self) { m in
+                            Label(m.label, systemImage: icon(for: m)).tag(m)
+                        }
                     }
                 } label: {
-                    chip(controller.config.mode.label, systemImage: modeIcon)
+                    ChipLabel(title: modeShortLabel, systemImage: icon(for: controller.config.mode), height: 40)
                 }
 
                 if controller.config.mode != .listen && controller.availableParts.count > 1 {
                     Menu {
                         Picker("Hand", selection: handBinding) {
-                            Text("✋ Vänster hand").tag("left")
+                            Text("Vänster hand").tag("left")
                             Text("Båda händerna").tag("both")
-                            Text("Höger hand 🤚").tag("right")
+                            Text("Höger hand").tag("right")
                         }
                     } label: {
-                        chip(handShortLabel, systemImage: "hand.raised.fill")
+                        ChipLabel(title: handShortLabel, systemImage: "hand.raised.fill", height: 40)
                     }
                 }
 
@@ -424,77 +498,107 @@ struct PracticeView: View {
                         }
                     }
                 } label: {
-                    chip("\(Int((controller.config.speed * 100).rounded())) %", systemImage: "tortoise.fill")
+                    ChipLabel(title: "\(speedPercent) %", systemImage: "speedometer", height: 40)
                 }
 
-                Menu {
-                    Toggle(isOn: metronomeBinding) { Label("Metronom", systemImage: "metronome.fill") }
-                    if controller.config.mode != .listen && !otherParts.isEmpty {
-                        Toggle(isOn: accompanimentBinding) { Label("Komp (appen spelar andra handen)", systemImage: "music.note.list") }
-                    }
-                    Button { controller.loopButtonTapped() } label: { Label(loopLabel, systemImage: "repeat") }
-                    Picker("Visa", selection: displayBinding) {
-                        ForEach(ScoreDisplay.allCases) { d in
-                            Label(d.label, systemImage: d.systemImage).tag(d)
-                        }
-                    }
+                displayMenu(showTitle: false, height: 40)
+
+                ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true, height: 40)
+
+                micChip(height: 40)
+
+                if controller.config.mode != .listen && !otherParts.isEmpty {
+                    ToggleChip(title: "Komp: appen spelar andra handen", systemImage: "music.note.list",
+                               isOn: accompanimentBinding, iconOnly: true, height: 40)
+                }
+
+                Button {
+                    controller.loopButtonTapped()
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.title3)
-                        .foregroundStyle(controller.config.loop != nil || controller.loopStartCandidate != nil ? .yellow : .accentColor)
+                    // Utan aktiv loop räcker symbolen; texten visar nästa steg när man väljer loop.
+                    ChipLabel(title: loopActive ? loopLabel : nil, systemImage: "repeat", active: loopActive, height: 40)
                 }
-
-                Spacer(minLength: 4)
-
-                // Stående iPhone: raden är för smal för poängen, som hamnar under i stället.
-                if !isPortraitPhone {
-                    ScoreBadge(score: controller.score, mode: controller.config.mode, compact: true)
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(loopLabel)
             }
-            HStack(spacing: 8) {
-                ProgressSlider(controller: controller, compact: true)
-                if isPortraitPhone {
-                    ScoreBadge(score: controller.score, mode: controller.config.mode, compact: true)
-                        .fixedSize()
-                }
+            .padding(.trailing, 14)
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        // Tonar ut högerkanten: visar att raden går att dra i sidled.
+        .mask {
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 14)
             }
         }
     }
 
-    private var displayMenu: some View {
-        Menu {
-            Picker("Visa", selection: displayBinding) {
-                ForEach(ScoreDisplay.allCases) { d in
-                    Label(d.label, systemImage: d.systemImage).tag(d)
-                }
-            }
+    // MARK: - Knappar
+
+    private func backButton(diameter: CGFloat) -> some View {
+        Button { dismiss() } label: { Image(systemName: "chevron.left") }
+            .buttonStyle(RoundButtonStyle(diameter: diameter))
+            .accessibilityLabel("Tillbaka till låtarna")
+    }
+
+    private func playButton(diameter: CGFloat) -> some View {
+        Button {
+            controller.togglePlay()
         } label: {
-            Label("Visa", systemImage: settings.scoreDisplay.systemImage)
+            Image(systemName: controller.isRunning ? "pause.fill" : "play.fill")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(RoundButtonStyle(diameter: diameter, prominent: true))
+        .keyboardShortcut(.space, modifiers: [])
+        .accessibilityLabel(controller.isRunning ? "Pausa" : "Spela")
     }
 
-    private var displayBinding: Binding<ScoreDisplay> {
-        Binding(get: { settings.scoreDisplay }, set: { settings.scoreDisplay = $0 })
+    private func restartButton(diameter: CGFloat) -> some View {
+        Button { controller.restart() } label: { Image(systemName: "backward.end.fill") }
+            .buttonStyle(RoundButtonStyle(diameter: diameter))
+            .accessibilityLabel("Börja om från början")
     }
 
-    private func chip(_ text: String, systemImage: String) -> some View {
-        Label(text, systemImage: systemImage)
-            .font(.subheadline.bold())
-            .lineLimit(1)
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Color.accentColor.opacity(0.15), in: Capsule())
+    private var rotateHint: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "rotate.right")
+            Text("Vrid telefonen för större tangenter")
+                .font(.system(.footnote, design: .rounded, weight: .medium))
+            Spacer()
+            Button { hideRotateHint = true } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .bold))
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Stäng tipset")
+        }
+        .foregroundStyle(Theme.gold)
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .background(Theme.surface)
     }
 
-    private var modeIcon: String {
-        switch controller.config.mode {
+    // MARK: - Texter och symboler
+
+    private func icon(for mode: PracticeMode) -> String {
+        switch mode {
         case .listen: return "ear.fill"
         case .wait: return "hourglass"
         case .playAlong: return "music.note"
         }
     }
 
-    private var handShortLabel: String {
+    private var modeShortLabel: LocalizedStringKey {
+        switch controller.config.mode {
+        case .listen: return "Lyssna"
+        case .wait: return "Vänta"
+        case .playAlong: return "Spela med"
+        }
+    }
+
+    private var handShortLabel: LocalizedStringKey {
         switch handKey(controller.config.hands) {
         case "right": return "Höger"
         case "left": return "Vänster"
@@ -502,7 +606,27 @@ struct PracticeView: View {
         }
     }
 
-    // MARK: - Bindningar (delas av båda layouterna)
+    private var speedPercent: Int { Int((controller.config.speed * 100).rounded()) }
+
+    private var loopActive: Bool {
+        controller.config.loop != nil || controller.loopStartCandidate != nil
+    }
+
+    private var loopLabel: LocalizedStringKey {
+        if controller.config.loop != nil { return "Sluta loopa" }
+        if controller.loopStartCandidate != nil { return "Sätt slut" }
+        return "Loopa"
+    }
+
+    private var modeHint: LocalizedStringKey {
+        switch controller.config.mode {
+        case .wait: return "Låten väntar på dig vid varje ton. Ta den tid du behöver."
+        case .playAlong: return "Låten går i jämn takt. Träffa när noten når linjen."
+        case .listen: return "Lyssna och titta på hur låten ska låta."
+        }
+    }
+
+    // MARK: - Bindningar
 
     private var modeBinding: Binding<PracticeMode> {
         Binding(get: { controller.config.mode }, set: { m in controller.updateConfig { $0.mode = m } })
@@ -539,153 +663,131 @@ struct PracticeView: View {
         Set(song.notes.map(\.part)).subtracting(controller.config.hands)
     }
 
-    private var loopLabel: String {
-        if controller.config.loop != nil { return "Sluta loopa" }
-        if controller.loopStartCandidate != nil { return "Sätt slut" }
-        return "Loopa"
-    }
-
-    private var handPicker: some View {
-        let parts = controller.availableParts
-        return Picker("Hand", selection: handBinding) {
-            if parts.contains(.left) { Text("✋ Vänster").tag("left") }
-            if parts.contains(.left) && parts.contains(.right) { Text("Båda").tag("both") }
-            if parts.contains(.right) { Text("Höger 🤚").tag("right") }
-        }
-        .pickerStyle(.segmented)
-        .disabled(controller.config.mode == .listen || parts.count < 2)
-    }
-
     private func handKey(_ hands: Set<Part>) -> String {
         if hands == [.right] { return "right" }
         if hands == [.left] { return "left" }
         return "both"
     }
 
+    // MARK: - Meddelanden över noterna
+
     @ViewBuilder
     private var statusOverlay: some View {
         VStack(spacing: 8) {
             if !controller.isRunning && !controller.isFinished && !controller.isScrubbing && controller.time <= 0.01 {
                 VStack(spacing: 6) {
-                    Text(controller.config.mode == .wait ? "Tryck på en lysande tangent för att börja!" : "Tryck på ▶ för att börja")
-                        .font(isCompact ? .headline : .title2.bold())
-                    Text(modeHint)
-                        .font(isCompact ? .caption : .callout)
-                        .foregroundStyle(.secondary)
+                    Text(controller.config.mode == .wait ? "Tryck på en lysande tangent för att börja" : "Tryck på spela för att börja")
+                        .font(.system(isCompact ? .headline : .title2, design: .rounded, weight: .heavy))
+                        .foregroundStyle(Theme.ivory)
+                    if isCompact {
+                        Text(modeHint)
+                            .font(.system(.caption, design: .rounded))
+                            .foregroundStyle(Theme.muted)
+                    }
                     if !midi.isConnected {
-                        Text("Inget piano anslutet – du kan spela på skärmen, eller ansluta pianot under ⚙︎ Inställningar.")
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
+                        Text("Inget piano anslutet. Spela på skärmen, eller anslut pianot under Inställningar på startsidan.")
+                            .font(.system(.footnote, design: .rounded, weight: .medium))
+                            .foregroundStyle(Theme.gold)
                     }
                 }
                 .multilineTextAlignment(.center)
-                .padding(isCompact ? 10 : 16)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                .padding(.horizontal, 12)
-                .padding(.top, isCompact ? 12 : 40)
+                .padding(isCompact ? 12 : 18)
+                .background(Theme.ink.opacity(0.92), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+                .padding(.horizontal, 14)
+                .padding(.top, isCompact ? 10 : 36)
             } else if controller.isWaiting && controller.config.mode == .wait {
                 Text("Spela de lysande tangenterna")
-                    .font(.headline)
-                    .padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(.yellow.opacity(0.85), in: Capsule())
-                    .foregroundStyle(.black)
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(Theme.onGold)
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(Theme.goldGradient, in: Capsule())
                     .padding(.top, 12)
             } else if controller.time < 0 {
                 Text("\(Int(ceil(-controller.time / song.firstBeatInterval)))")
-                    .font(.system(size: isCompact ? 50 : 80, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.7), radius: 4)
-                    .padding(.top, isCompact ? 10 : 40)
+                    .font(.system(size: isCompact ? 56 : 96, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Theme.gold)
+                    .monospacedDigit()
+                    .padding(.top, isCompact ? 8 : 36)
             }
             if controller.score.streak >= 10 && controller.config.mode != .listen {
-                Text("🔥 \(controller.score.streak) i rad!")
-                    .font(.headline)
+                Label("\(controller.score.streak) i rad", systemImage: "flame.fill")
+                    .font(.system(.subheadline, design: .rounded, weight: .heavy).monospacedDigit())
+                    .foregroundStyle(Theme.ivory)
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(.orange.opacity(0.85), in: Capsule())
-                    .foregroundStyle(.white)
+                    .background(Palette.left.opacity(0.9), in: Capsule())
             }
         }
         .allowsHitTesting(false)
     }
-
-    private var modeHint: String {
-        switch controller.config.mode {
-        case .wait: return "Låten väntar på dig vid varje ton. Ta den tid du behöver."
-        case .playAlong: return "Låten går i jämn takt. Försök träffa när noten når linjen."
-        case .listen: return "Lyssna och titta på hur låten ska låta."
-        }
-    }
 }
+
+// MARK: - Tidslinje
 
 /// Visar och flyttar positionen i låten. Tryck eller dra var som helst på
 /// stapeln, även medan låten spelar.
 @MainActor
-private struct ProgressSlider: View {
+private struct TimelineBar: View {
     let controller: PracticeController
     var compact = false
     @GestureState private var isDragging = false
 
+    private var duration: Double { max(0.1, controller.song.duration) }
+    private var position: Double { min(duration, max(0, controller.time)) }
+
     var body: some View {
-        let duration = max(0.1, controller.song.duration)
-        let position = min(duration, max(0, controller.time))
         HStack(spacing: 10) {
-            if !compact {
-                Text(format(position))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+            if !compact { timeLabel(position) }
+            GeometryReader { geo in
+                let width = max(1, geo.size.width)
+                let x = { (t: Double) in CGFloat(t / duration) * width }
+                let knob: CGFloat = isDragging ? 22 : 16
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.surfaceRaised).frame(height: 6)
+                    Capsule().fill(Theme.goldGradient).frame(width: x(position), height: 6)
+                    if let loop = controller.config.loop {
+                        Rectangle()
+                            .fill(Theme.ivory.opacity(0.55))
+                            .frame(width: max(2, x(loop.upperBound) - x(loop.lowerBound)), height: 6)
+                            .offset(x: x(loop.lowerBound))
+                    }
+                    Circle()
+                        .fill(Theme.ivory)
+                        .frame(width: knob, height: knob)
+                        .offset(x: x(position) - knob / 2)
+                }
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .updating($isDragging) { _, state, _ in state = true }
+                        .onChanged { value in
+                            controller.scrub(to: Double(value.location.x / width) * duration)
+                        }
+                )
             }
-            bar(position: position, duration: duration)
-            if !compact {
-                Text(format(duration))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+            .frame(height: compact ? 20 : 26)
+            .accessibilityElement()
+            .accessibilityLabel("Position i låten")
+            .accessibilityValue(format(position))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: controller.seek(to: position + 5)
+                case .decrement: controller.seek(to: position - 5)
+                @unknown default: break
+                }
             }
+            if !compact { timeLabel(duration) }
         }
         .onChange(of: isDragging) { _, dragging in
             if !dragging { controller.endScrub() }
         }
     }
 
-    private func bar(position: Double, duration: Double) -> some View {
-        GeometryReader { geo in
-            let width = max(1, geo.size.width)
-            let x = { (t: Double) in CGFloat(t / duration) * width }
-            let knob: CGFloat = isDragging ? 22 : 14
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.secondary.opacity(0.3)).frame(height: 6)
-                Capsule().fill(Color.accentColor).frame(width: x(position), height: 6)
-                if let loop = controller.config.loop {
-                    Rectangle()
-                        .fill(Color.yellow.opacity(0.7))
-                        .frame(width: max(2, x(loop.upperBound) - x(loop.lowerBound)), height: 6)
-                        .offset(x: x(loop.lowerBound))
-                }
-                Circle()
-                    .fill(Color.accentColor)
-                    .frame(width: knob, height: knob)
-                    .offset(x: x(position) - knob / 2)
-            }
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($isDragging) { _, state, _ in state = true }
-                    .onChanged { value in
-                        controller.scrub(to: Double(value.location.x / width) * duration)
-                    }
-            )
-        }
-        .frame(height: compact ? 24 : 32)
-        .accessibilityElement()
-        .accessibilityLabel("Position i låten")
-        .accessibilityValue(format(position))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: controller.seek(to: position + 5)
-            case .decrement: controller.seek(to: position - 5)
-            @unknown default: break
-            }
-        }
+    private func timeLabel(_ t: Double) -> some View {
+        Text(format(t))
+            .font(.system(.caption, design: .rounded, weight: .medium).monospacedDigit())
+            .foregroundStyle(Theme.muted)
     }
 
     private func format(_ t: Double) -> String {
@@ -693,6 +795,8 @@ private struct ProgressSlider: View {
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 }
+
+// MARK: - Poäng
 
 /// Stjärnor och poäng under spelet.
 struct ScoreBadge: View {
@@ -702,34 +806,29 @@ struct ScoreBadge: View {
 
     var body: some View {
         if mode != .listen {
-            HStack(spacing: compact ? 6 : 10) {
-                StarsView(stars: score.stars, size: compact ? 12 : 18)
-                Label("\(score.hits)", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(Palette.correct)
+            HStack(spacing: compact ? 7 : 12) {
+                StarsView(stars: score.stars, size: compact ? 12 : 17)
+                count(score.hits, "checkmark", Palette.correct, label: "\(score.hits) rätt")
                 if mode == .playAlong && !compact {
-                    Label("\(score.misses)", systemImage: "circle.dashed")
-                        .foregroundStyle(.secondary)
+                    count(score.misses, "circle.dashed", Theme.muted, label: "\(score.misses) missade")
                 }
-                Label("\(score.wrong)", systemImage: "xmark.circle.fill")
-                    .foregroundStyle(Palette.wrong)
+                count(score.wrong, "xmark", Palette.wrong, label: "\(score.wrong) fel")
             }
-            .font((compact ? Font.caption : Font.headline).monospacedDigit())
-            .labelStyle(.titleAndIcon)
+            .font(.system(compact ? .caption : .headline, design: .rounded, weight: .bold).monospacedDigit())
+            .padding(.horizontal, compact ? 10 : 14)
+            .frame(minHeight: compact ? 36 : 44)
+            .background(Theme.surface, in: Capsule())
+            .fixedSize()
         }
     }
-}
 
-struct StarsView: View {
-    let stars: Int
-    var size: CGFloat = 24
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(0..<3, id: \.self) { i in
-                Image(systemName: i < stars ? "star.fill" : "star")
-                    .foregroundStyle(i < stars ? .yellow : .secondary)
-            }
+    private func count(_ n: Int, _ icon: String, _ color: Color, label: LocalizedStringKey) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: icon).font(.system(size: compact ? 10 : 13, weight: .heavy))
+            Text("\(n)")
         }
-        .font(.system(size: size))
+        .foregroundStyle(color)
+        .accessibilityElement()
+        .accessibilityLabel(label)
     }
 }

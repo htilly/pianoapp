@@ -30,7 +30,16 @@ final class SoundEngine: @unchecked Sendable {
     init() {
         configureSession()
         build()
-        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] _ in
+        let center = NotificationCenter.default
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            // Starta först när avbrottet (t.ex. ett samtal) är över, inte när det börjar.
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .ended else { return }
+            self?.start()
+        }
+        // Ny ljudutgång (hörlurar, högtalare): motorn stannar och måste startas igen.
+        center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            self?.allNotesOff()
             self?.start()
         }
     }

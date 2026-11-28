@@ -1,0 +1,100 @@
+{
+  "sourceLanguage" : "sv",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Follow The Tune"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Follow The Tune"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Privacy - Bluetooth Always Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune verwendet Bluetooth, um eine Verbindung zu deinem MIDI-Klavier herzustellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune uses Bluetooth to connect to your MIDI piano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune utilise le Bluetooth pour se connecter à ton piano MIDI."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune 使用蓝牙连接你的 MIDI 钢琴。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune hört mit dem Mikrofon deinem Klavier zu, um zu erkennen, welche Töne du spielst. Der Ton wird nie gespeichert oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune listens to your piano with the microphone to hear which notes you play. The sound is never saved or sent anywhere."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune écoute ton piano avec le micro pour entendre les notes que tu joues. Le son n'est jamais enregistré ni envoyé."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune lyssnar med mikrofonen på ditt piano för att höra vilka toner du spelar. Ljudet sparas eller skickas aldrig."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow The Tune 通过麦克风聆听你的钢琴，以识别你弹奏的音符。声音绝不会被保存或发送。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

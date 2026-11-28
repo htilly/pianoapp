@@ -1,6 +1,6 @@
 // swift-tools-version: 5.9
 
-// Pianoskola – en iPad-app som lär barn spela piano via MIDI.
+// Follow The Tune – en iPad-app som lär barn spela piano via MIDI.
 //
 // I Swift Playgrounds (iPad/Mac) och Xcode byggs hela appen.
 // På Linux/CLI (`swift test`) byggs bara den plattformsoberoende kärnan
@@ -12,19 +12,20 @@ import PackageDescription
 import AppleProductTypes
 
 let package = Package(
-    name: "Pianoskola",
+    name: "Follow The Tune",
+    defaultLocalization: "sv",
     platforms: [
         .iOS("17.0")
     ],
     products: [
         .iOSApplication(
-            name: "Pianoskola",
+            name: "Follow The Tune",
             targets: ["AppModule"],
-            bundleIdentifier: "nu.tilly.pianoskola",
+            bundleIdentifier: "unotilly.PianoFlow",
             displayVersion: "2.0.0",
-            bundleVersion: "20261114",
+            bundleVersion: "20261105",
             appIcon: .asset("AppIcon"),
-            accentColor: .presetColor(.blue),
+            accentColor: .asset("AccentColor"),
             supportedDeviceFamilies: [
                 .pad,
                 .phone
@@ -36,8 +37,8 @@ let package = Package(
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             capabilities: [
-                .bluetoothAlways(purposeString: "Pianoskola använder Bluetooth för att ansluta till ditt MIDI-piano."),
-                .microphone(purposeString: "Pianoskola lyssnar med mikrofonen på ditt piano för att höra vilka toner du spelar. Ljudet sparas eller skickas aldrig.")
+                .bluetoothAlways(purposeString: "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano."),
+                .microphone(purposeString: "Follow The Tune lyssnar med mikrofonen på ditt piano för att höra vilka toner du spelar. Ljudet sparas eller skickas aldrig.")
             ],
             appCategory: .education
         )
@@ -53,7 +54,7 @@ let package = Package(
 #else
 
 let package = Package(
-    name: "Pianoskola",
+    name: "Follow The Tune",
     products: [
         .library(name: "PianoCore", targets: ["PianoCore"])
     ],

@@ -102,7 +102,7 @@ final class MicListener {
 
     private enum MicError: LocalizedError {
         case noInput
-        var errorDescription: String? { "Ingen mikrofon hittades." }
+        var errorDescription: String? { String(localized: "Ingen mikrofon hittades.") }
     }
 }
 

@@ -1,4 +1,4 @@
-# Pianoskola – krav och designbeslut
+# Follow The Tune – krav och designbeslut
 
 ## Bakgrund
 En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** och **USB**.
@@ -22,6 +22,9 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   (inbyggd synt). Val: Automatiskt / Pianot / iPaden / Båda.
 - Eko-skydd: toner som appen själv skickat ignoreras om pianot skickar tillbaka dem (80 ms).
 - Skärmklaviatur för test utan piano.
+- Mikrofon: utan MIDI-piano kan appen lyssna på ett vanligt piano och höra vilka toner som spelas
+  (enstaka toner och ackord, ungefär C3–C7). Appens egna toner tystnar medan mikrofonen lyssnar, och
+  mikrofonen stängs av när appen lämnar förgrunden. Ljudet sparas eller skickas aldrig.
 
 ### Import av låtar
 - Klistra in ABC-text (även flera låtar med `X:` på en gång), MIDI som base64 eller hex.
@@ -46,6 +49,8 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
 - Tempo 25–150 %, metronom, A–B-loop vid taktstreck, positionsreglage. Spola genom att dra i stapeln eller i noterna, även under spel.
 - Fallande noter (blå = höger hand, orange = vänster hand, grå = komp), taktnummer, notnamn.
 - Klaviatur lyser där man ska spela; grönt = rätt, rött = fel.
+- Rätt tangent bekräftas med den riktiga noten i ett notsystem (diskant från mitt-C, annars bas), som
+  stiger genomskinligt mot barnet och exploderar.
 - Notsystem: låten visas som riktiga noter (G- och F-klav, tonart, taktart, notvärden, pauser, förtecken,
   balkar, bindebågar och trioler) som rullar förbi en spelmarkör, i samma färger som de fallande noterna.
   Notnamn står vid noterna och kan slås av. Nedtryckta tangenter visas direkt i systemet: grönt = rätt, rött = fel.
@@ -55,7 +60,13 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   Bästa resultat och antal spelningar sparas per låt.
 
 ### Övrigt
-- Svenska notnamn (C D E F G A **H**, B = Bb) eller engelska.
+- Appen heter **Follow The Tune** i App Store och på enheten (bundle-id `unotilly.PianoFlow`). Xcode-projektet
+  och målet heter likadant. Se [AppStore/README.md](AppStore/README.md).
+- MIDI-filer i `LocalExamples` följer med appen. Lägg bara filer där som får spridas, och undanta övriga från
+  release-bygget med `EXCLUDED_SOURCE_FILE_NAMES`.
+- Språk: svenska, engelska, tyska, franska och kinesiska (förenklad). Följer enhetens språk, annars engelska.
+- Notnamn: svenska (C D E F G A **H**, B = Bb), engelska eller do ré mi (mitt-C = Do3). Svenska och tyska börjar
+  med H, franska med do ré mi och övriga språk med B.
 - Inbyggda låtar: C-durskala, Blinka lilla stjärna, Mary Had a Little Lamb, Glädjens sång,
   Jingle Bells, Für Elise (början) – flera med två händer.
 - Låtar sparas lokalt (JSON i appens dokumentmapp). Inget konto, ingen nätverkstrafik.
@@ -80,4 +91,4 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   sextondelar och trioler, och varje system visas enstämmigt. Upptakt känns inte igen, så takterna kan ligga förskjutna.
 - Fingersättning visas inte.
 - Ljudet i enheten är en enkel synt; en riktig pianoljudbank (SF2) vore bättre.
-- "Öppna i Pianoskola" från andra appar stöds inte; filer väljs inifrån appen.
+- "Öppna i Follow The Tune" från andra appar stöds inte; filer väljs inifrån appen.

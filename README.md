@@ -1,4 +1,6 @@
-# 🎹 Pianoskola
+# 🎹 Follow The Tune
+
+Allt för App Store finns i [AppStore/](AppStore/README.md).
 
 En app för iPad och iPhone som lär barn spela piano. Appen ansluts till ett digitalpiano via
 **MIDI över USB eller Bluetooth**, visar noterna som faller ner mot en klaviatur,
@@ -32,8 +34,8 @@ och lyssnar på vad som spelas.
 
 ## Köra från Xcode (Mac)
 
-1. Öppna **`Pianoskola.xcodeproj`** i Xcode 16 eller senare.
-2. Välj ditt team under *Signing & Capabilities* för målet **Pianoskola**.
+1. Öppna **`Follow The Tune.xcodeproj`** i Xcode 16 eller senare.
+2. Välj ditt team under *Signing & Capabilities* för målet **Follow The Tune**.
 3. Välj din iPad som destination och tryck på ▶︎ *Run*.
 
 Projektet använder samma källkod som `PianoApp.swiftpm`, så nya filer i `Sources/App` kommer med automatiskt.
@@ -108,9 +110,15 @@ PianoApp.swiftpm/
     MIDI/                       CoreMIDI (USB/Bluetooth) och Bluetooth-parkoppling
     Audio/                      Inbyggd pianosynt och metronomklick
     Store/                      Sparade låtar och inställningar
+    Design/                     Färger, knappar och andra delade komponenter
     Views/                      SwiftUI-vyer
+    Assets.xcassets/            Appikon, logga och färger (genereras av Branding/generate-logo.swift)
   Tests/PianoCoreTests/         Enhetstester för kärnan
 ```
+
+## Utseende
+
+Regler för färger, typografi, knappar och logga finns i [DESIGN.md](DESIGN.md).
 
 ## Utveckling
 

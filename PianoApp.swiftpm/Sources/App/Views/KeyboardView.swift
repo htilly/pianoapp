@@ -1,23 +1,5 @@
 import SwiftUI
 
-/// Färger som används i hela appen.
-enum Palette {
-    static let right = Color(red: 0.25, green: 0.56, blue: 1.0)    // höger hand: blå
-    static let left = Color(red: 1.0, green: 0.58, blue: 0.18)     // vänster hand: orange
-    static let accompaniment = Color(white: 0.55)
-    static let correct = Color(red: 0.2, green: 0.85, blue: 0.4)
-    static let wrong = Color(red: 0.95, green: 0.25, blue: 0.3)
-    static let background = Color(red: 0.07, green: 0.08, blue: 0.13)
-
-    static func color(for part: Part) -> Color {
-        switch part {
-        case .right: return right
-        case .left: return left
-        case .accompaniment: return accompaniment
-        }
-    }
-}
-
 /// Geometri för en klaviatur med ett visst omfång.
 struct KeyboardLayout {
     let lowest: Int
@@ -89,7 +71,8 @@ struct KeyboardView: View {
     let held: [Int: Bool]
     let naming: NoteNaming
     let showLabels: Bool
-    let pulse: Bool
+    /// 0...1, får tangenterna som ska spelas att pulsera.
+    let pulse: Double
     var onDown: (Int) -> Void
     var onUp: (Int) -> Void
 
@@ -100,36 +83,61 @@ struct KeyboardView: View {
             let h = geo.size.height
             Canvas { ctx, size in
                 let ww = layout.whiteWidth
+                let blackHeight = size.height * 0.62
                 // Vita tangenter
                 for p in layout.lowest...layout.highest where !p.isBlackKey {
                     guard let f = layout.keyFrame(p) else { continue }
-                    let rect = CGRect(x: f.x + 1, y: 0, width: f.width - 2, height: size.height - 2)
-                    let path = Path(roundedRect: rect, cornerRadii: .init(bottomLeading: 6, bottomTrailing: 6))
-                    ctx.fill(path, with: .color(.white))
+                    let rect = CGRect(x: f.x + 0.75, y: 0, width: f.width - 1.5, height: size.height - 2)
+                    let radius = min(8, ww * 0.22)
+                    let path = Path(roundedRect: rect, cornerRadii: .init(bottomLeading: radius, bottomTrailing: radius))
+                    ctx.fill(path, with: .linearGradient(
+                        Gradient(colors: [Color(hex: 0xE2DCCB), Theme.ivory, .white]),
+                        startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
                     if let c = fill(for: p) {
-                        ctx.fill(path, with: .color(c))
+                        ctx.fill(path, with: .linearGradient(
+                            Gradient(colors: [c.opacity(0.75), c]),
+                            startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
                     }
                     if showLabels {
                         let isC = p % 12 == 0
+                        let lit = fill(for: p) != nil
                         let label = naming.name(for: p, withOctave: isC && ww > 26)
                         let text = Text(label)
-                            .font(.system(size: min(16, ww * 0.42), weight: isC ? .bold : .regular, design: .rounded))
-                            .foregroundColor(isC ? .black : .gray)
+                            .font(.system(size: min(16, ww * 0.42), weight: isC || lit ? .heavy : .medium, design: .rounded))
+                            .foregroundColor(lit || isC ? Theme.ink : Theme.ink.opacity(0.45))
                         ctx.draw(text, at: CGPoint(x: rect.midX, y: rect.maxY - min(16, ww * 0.42)))
                     }
                 }
                 // Svarta tangenter
                 for p in layout.lowest...layout.highest where p.isBlackKey {
                     guard let f = layout.keyFrame(p) else { continue }
-                    let rect = CGRect(x: f.x, y: 0, width: f.width, height: size.height * 0.62)
+                    // Skugga på de vita tangenterna.
+                    let shadow = CGRect(x: f.x - 1, y: 0, width: f.width + 3.5, height: blackHeight + 4)
+                    ctx.fill(Path(roundedRect: shadow, cornerRadii: .init(bottomLeading: 5, bottomTrailing: 5)),
+                             with: .color(.black.opacity(0.22)))
+                    let rect = CGRect(x: f.x, y: 0, width: f.width, height: blackHeight)
                     let path = Path(roundedRect: rect, cornerRadii: .init(bottomLeading: 4, bottomTrailing: 4))
-                    ctx.fill(path, with: .color(Color(white: 0.1)))
                     if let c = fill(for: p) {
-                        ctx.fill(path, with: .color(c))
+                        ctx.fill(path, with: .color(.black))
+                        ctx.fill(path, with: .linearGradient(
+                            Gradient(colors: [c.opacity(0.8), c]),
+                            startPoint: .zero, endPoint: CGPoint(x: 0, y: blackHeight)))
+                    } else {
+                        ctx.fill(path, with: .linearGradient(
+                            Gradient(colors: [Color(hex: 0x14122A), Color(hex: 0x2D2A47)]),
+                            startPoint: .zero, endPoint: CGPoint(x: 0, y: blackHeight)))
+                        // Ljus kant där tangenten böjer av.
+                        let lip = CGRect(x: rect.minX + 1.5, y: rect.maxY - max(4, blackHeight * 0.07),
+                                         width: rect.width - 3, height: max(2, blackHeight * 0.04))
+                        ctx.fill(Path(roundedRect: lip, cornerRadius: 1), with: .color(.white.opacity(0.14)))
                     }
                 }
+                // Skugga från noternas scen ner på tangenterna.
+                ctx.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 7)),
+                         with: .linearGradient(Gradient(colors: [.black.opacity(0.4), .clear]),
+                                               startPoint: .zero, endPoint: CGPoint(x: 0, y: 7)))
             }
-            .background(Color.black)
+            .background(Theme.inkDeep)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -154,7 +162,7 @@ struct KeyboardView: View {
             return (ok ? Palette.correct : Palette.wrong).opacity(0.9)
         }
         if let c = highlights[pitch] {
-            return c.opacity(pulse ? 0.95 : 0.7)
+            return c.opacity(0.72 + 0.26 * pulse)
         }
         return nil
     }

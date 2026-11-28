@@ -74,9 +74,9 @@ private struct ScoreRenderer {
     let playheadX: CGFloat
     let position: Double
 
-    private let paper = Color(red: 0.98, green: 0.96, blue: 0.90)
-    private let ink = Color(red: 0.13, green: 0.13, blue: 0.17)
-    private let lineColor = Color(red: 0.36, green: 0.36, blue: 0.38)
+    private let paper = Theme.ink
+    private let ink = Theme.ivory
+    private let lineColor = Theme.staffLine
 
     init(view: ScoreView, size: CGSize) {
         self.view = view
@@ -175,13 +175,13 @@ private struct ScoreRenderer {
             var path = Path()
             path.move(to: CGPoint(x: lx, y: top))
             path.addLine(to: CGPoint(x: lx, y: bottom))
-            ctx.stroke(path, with: .color(.orange), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
+            ctx.stroke(path, with: .color(Theme.gold), style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
         }
         if let loop = view.loop {
             let x1 = barlineX(notation.tick(atTime: loop.lowerBound))
             let x2 = barlineX(notation.tick(atTime: loop.upperBound))
             ctx.fill(Path(CGRect(x: x1, y: top, width: x2 - x1, height: bottom - top)),
-                     with: .color(.yellow.opacity(0.22)))
+                     with: .color(Theme.gold.opacity(0.12)))
             marker(loop.lowerBound)
             marker(loop.upperBound)
         } else if let start = view.loopStartCandidate {
@@ -192,7 +192,8 @@ private struct ScoreRenderer {
     private func drawPlayhead(in ctx: inout GraphicsContext) {
         let top = y(8, notation.clefs.first ?? .treble) - sp * 3
         let bottom = y(0, notation.clefs.last ?? .treble) + sp * 3
-        let color: Color = view.isWaiting ? .orange : Palette.right
+        // Samma som träfflinjen: elfenben, och guld när låten väntar.
+        let color: Color = view.isWaiting ? Theme.gold : Theme.ivory
         ctx.fill(Path(CGRect(x: playheadX - sp * 0.9, y: top, width: sp * 1.8, height: bottom - top)),
                  with: .color(color.opacity(0.14)))
         var path = Path()
@@ -228,7 +229,7 @@ private struct ScoreRenderer {
                 drawAccidental(sign.accidental, at: CGPoint(x: ax, y: y(sign.position, clef)), color: ink, in: &ctx)
                 ax += sp * 1.05
             }
-            let numberFont = Font.system(size: sp * 2.3, weight: .heavy, design: .serif)
+            let numberFont = Font.system(size: sp * 2.3, weight: .heavy, design: .rounded)
             let digitsX = ax + sp * 0.5
             ctx.draw(Text("\(notation.timeSignature.numerator)").font(numberFont).foregroundColor(ink),
                      at: CGPoint(x: digitsX, y: y(6, clef)))
@@ -316,16 +317,9 @@ private struct ScoreRenderer {
         case .hit:
             return Style(color: Palette.correct, opacity: 1, current: current)
         case .missed:
-            return Style(color: Color(white: 0.55), opacity: 0.8, current: current)
+            return Style(color: Theme.muted, opacity: 0.8, current: current)
         default:
-            // Färgerna är samma som på de fallande noterna, men mörkare mot papperet.
-            let base: Color
-            switch head.part {
-            case .right: base = Color(red: 0.08, green: 0.36, blue: 0.85)
-            case .left: base = Color(red: 0.86, green: 0.38, blue: 0.02)
-            case .accompaniment: base = Color(white: 0.45)
-            }
-            return Style(color: base, opacity: target || view.isListening ? 1 : 0.45, current: current)
+            return Style(color: Palette.color(for: head.part), opacity: target || view.isListening ? 1 : 0.35, current: current)
         }
     }
 
@@ -560,7 +554,7 @@ private struct ScoreRenderer {
     }
 
     private func drawTripletMark(at point: CGPoint, in ctx: inout GraphicsContext) {
-        ctx.draw(Text("3").font(.system(size: max(9, sp * 1.1), weight: .bold, design: .serif).italic()).foregroundColor(ink),
+        ctx.draw(Text("3").font(.system(size: max(9, sp * 1.1), weight: .bold, design: .rounded).italic()).foregroundColor(ink),
                  at: point)
     }
 
@@ -676,7 +670,7 @@ private struct ScoreRenderer {
 
             let label = Text(view.naming.name(for: place.spelled))
                 .font(.system(size: max(10, sp * 1.25), weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(Theme.inkDeep)
             let resolved = ctx.resolve(label)
             let box = resolved.measure(in: CGSize(width: 60, height: 40))
             let bubble = CGRect(x: playheadX + sp * 1.1, y: center.y - box.height / 2 - 1, width: box.width + 8, height: box.height + 2)

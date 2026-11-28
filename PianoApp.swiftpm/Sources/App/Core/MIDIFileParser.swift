@@ -9,13 +9,13 @@ public enum SongImportError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unrecognizedFormat:
-            return "Känner inte igen formatet. Klistra in ABC-noter, eller en MIDI-fil som base64/hex."
+            return NSLocalizedString("Känner inte igen formatet. Klistra in ABC-noter, eller en MIDI-fil som base64/hex.", comment: "")
         case .invalidMIDI(let why):
-            return "Kunde inte läsa MIDI-filen: \(why)"
+            return String.localizedStringWithFormat(NSLocalizedString("Kunde inte läsa MIDI-filen: %@", comment: ""), why)
         case .invalidABC(let why):
-            return "Kunde inte läsa ABC-noterna: \(why)"
+            return String.localizedStringWithFormat(NSLocalizedString("Kunde inte läsa ABC-noterna: %@", comment: ""), why)
         case .noNotes:
-            return "Hittade inga noter att spela."
+            return NSLocalizedString("Hittade inga noter att spela.", comment: "")
         }
     }
 }
@@ -26,17 +26,17 @@ public enum MIDIFileParser {
     /// Längd i fjärdedelar för noter som saknar längd i filen.
     private static let zeroLengthNoteBeats = 0.125
 
-    public static func parse(_ data: Data, fallbackTitle: String = "MIDI-låt") throws -> Song {
+    public static func parse(_ data: Data, fallbackTitle: String = NSLocalizedString("MIDI-låt", comment: "")) throws -> Song {
         var r = ByteReader(bytes: [UInt8](data))
 
-        guard try r.readString(4) == "MThd" else { throw SongImportError.invalidMIDI("saknar MThd-huvud") }
+        guard try r.readString(4) == "MThd" else { throw SongImportError.invalidMIDI(NSLocalizedString("saknar MThd-huvud", comment: "")) }
         let headerLength = Int(try r.u32())
-        guard headerLength >= 6 else { throw SongImportError.invalidMIDI("för kort huvud") }
+        guard headerLength >= 6 else { throw SongImportError.invalidMIDI(NSLocalizedString("för kort huvud", comment: "")) }
         let format = Int(try r.u16())
         let trackCount = Int(try r.u16())
         let division = try r.u16()
         try r.skip(headerLength - 6)
-        guard format <= 2 else { throw SongImportError.invalidMIDI("okänt format \(format)") }
+        guard format <= 2 else { throw SongImportError.invalidMIDI(String.localizedStringWithFormat(NSLocalizedString("okänt format %d", comment: ""), Int(format))) }
 
         // Tick -> fjärdedelar.
         let ticksPerQuarter: Double
@@ -113,7 +113,7 @@ public enum MIDIFileParser {
                 var status = try r.u8()
                 if status < 0x80 {
                     // Running status: byten var data.
-                    guard runningStatus != 0 else { throw SongImportError.invalidMIDI("data utan status") }
+                    guard runningStatus != 0 else { throw SongImportError.invalidMIDI(NSLocalizedString("data utan status", comment: "")) }
                     r.position -= 1
                     status = runningStatus
                 }
@@ -175,7 +175,7 @@ public enum MIDIFileParser {
                     case 0xC0, 0xD0:
                         try r.skip(1)
                     default:
-                        throw SongImportError.invalidMIDI("okänd status \(String(status, radix: 16))")
+                        throw SongImportError.invalidMIDI(String.localizedStringWithFormat(NSLocalizedString("okänd status %@", comment: ""), String(status, radix: 16)))
                     }
                 }
             }
@@ -191,8 +191,11 @@ public enum MIDIFileParser {
         // Namn på virtuella spår.
         let channelsPerTrack = Dictionary(grouping: virtualKeys, by: \.track).mapValues(\.count)
         for (i, key) in virtualKeys.enumerated() {
-            var name = trackNamePerSourceTrack[key.track] ?? "Spår \(key.track + 1)"
-            if (channelsPerTrack[key.track] ?? 1) > 1 { name += " (kanal \(key.channel + 1))" }
+            var name = trackNamePerSourceTrack[key.track]
+                ?? String.localizedStringWithFormat(NSLocalizedString("Spår %d", comment: ""), key.track + 1)
+            if (channelsPerTrack[key.track] ?? 1) > 1 {
+                name = String.localizedStringWithFormat(NSLocalizedString("%@ (kanal %d)", comment: ""), name, key.channel + 1)
+            }
             trackNames[i] = name
         }
 
@@ -223,7 +226,7 @@ struct ByteReader {
     var isAtEnd: Bool { position >= bytes.count }
 
     mutating func u8() throws -> UInt8 {
-        guard position < bytes.count else { throw SongImportError.invalidMIDI("filen tar slut för tidigt") }
+        guard position < bytes.count else { throw SongImportError.invalidMIDI(NSLocalizedString("filen tar slut för tidigt", comment: "")) }
         defer { position += 1 }
         return bytes[position]
     }
@@ -245,17 +248,17 @@ struct ByteReader {
             v = v << 7 | UInt32(b & 0x7F)
             if b & 0x80 == 0 { return v }
         }
-        throw SongImportError.invalidMIDI("felaktigt längdfält")
+        throw SongImportError.invalidMIDI(NSLocalizedString("felaktigt längdfält", comment: ""))
     }
 
     mutating func bytes(_ n: Int) throws -> [UInt8] {
-        guard n >= 0, position + n <= bytes.count else { throw SongImportError.invalidMIDI("filen tar slut för tidigt") }
+        guard n >= 0, position + n <= bytes.count else { throw SongImportError.invalidMIDI(NSLocalizedString("filen tar slut för tidigt", comment: "")) }
         defer { position += n }
         return Array(bytes[position..<position + n])
     }
 
     mutating func skip(_ n: Int) throws {
-        guard n >= 0, position + n <= bytes.count else { throw SongImportError.invalidMIDI("filen tar slut för tidigt") }
+        guard n >= 0, position + n <= bytes.count else { throw SongImportError.invalidMIDI(NSLocalizedString("filen tar slut för tidigt", comment: "")) }
         position += n
     }
 
