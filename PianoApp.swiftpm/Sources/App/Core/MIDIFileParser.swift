@@ -191,8 +191,11 @@ public enum MIDIFileParser {
         // Namn på virtuella spår.
         let channelsPerTrack = Dictionary(grouping: virtualKeys, by: \.track).mapValues(\.count)
         for (i, key) in virtualKeys.enumerated() {
-            var name = trackNamePerSourceTrack[key.track] ?? "Spår \(key.track + 1)"
-            if (channelsPerTrack[key.track] ?? 1) > 1 { name += " (kanal \(key.channel + 1))" }
+            var name = trackNamePerSourceTrack[key.track]
+                ?? String.localizedStringWithFormat(NSLocalizedString("Spår %d", comment: ""), key.track + 1)
+            if (channelsPerTrack[key.track] ?? 1) > 1 {
+                name = String.localizedStringWithFormat(NSLocalizedString("%@ (kanal %d)", comment: ""), name, key.channel + 1)
+            }
             trackNames[i] = name
         }
 

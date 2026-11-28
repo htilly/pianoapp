@@ -137,6 +137,21 @@ final class PracticeController {
         sync()
     }
 
+    /// Appen lämnar förgrunden: stanna låten och släpp alla toner, även dem som skickats till pianot.
+    /// Annars klingar de kvar tills man kommer tillbaka.
+    func pauseForBackground() {
+        isScrubbing = false
+        resumeAfterScrub = false
+        if engine.isRunning { play(engine.pause()) }
+        for pitch in touchedKeys {
+            stopUserNote(pitch)
+            engine.keyUp(pitch)
+        }
+        touchedKeys = []
+        stopAllSound()
+        sync()
+    }
+
     func restart() {
         play(engine.restart())
         stopAllSound()

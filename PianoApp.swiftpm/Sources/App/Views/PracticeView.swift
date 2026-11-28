@@ -29,6 +29,7 @@ struct PracticeView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var hideRotateHint = false
     @GestureState private var isDraggingNotes = false
     /// Var i noterna (tick) en spolning i notsystemet började.
@@ -128,6 +129,9 @@ struct PracticeView: View {
         .animation(.easeOut(duration: 0.25), value: controller.showResult)
         .onAppear { controller.attach() }
         .onDisappear { controller.detach() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { controller.pauseForBackground() }
+        }
         .onChange(of: isDraggingNotes) { _, dragging in
             if !dragging {
                 scoreDragAnchor = nil

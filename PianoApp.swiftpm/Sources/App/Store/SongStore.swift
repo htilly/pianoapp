@@ -16,6 +16,48 @@ struct StoredSong: Codable, Identifiable, Hashable {
     /// Om man själv döpt om en exempellåt. Då behåller den namnet på alla språk.
     /// Valfri, så att låtar sparade av äldre versioner går att läsa.
     var isRenamed: Bool?
+
+    init(id: String, title: String, format: SongFormat, source: String, assignment: HandAssignment? = nil,
+         isExample: Bool = false, addedAt: Date = Date(), bestStars: Int = 0, bestAccuracy: Double = 0,
+         timesPlayed: Int = 0, isRenamed: Bool? = nil) {
+        self.id = id
+        self.title = title
+        self.format = format
+        self.source = source
+        self.assignment = assignment
+        self.isExample = isExample
+        self.addedAt = addedAt
+        self.bestStars = bestStars
+        self.bestAccuracy = bestAccuracy
+        self.timesPlayed = timesPlayed
+        self.isRenamed = isRenamed
+    }
+
+    /// Bara låten själv måste finnas i filen. Allt annat får sitt standardvärde om det saknas,
+    /// så att ett nytt fält i en senare version inte gör äldre filer oläsbara.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        format = try c.decode(SongFormat.self, forKey: .format)
+        source = try c.decode(String.self, forKey: .source)
+        assignment = try? c.decodeIfPresent(HandAssignment.self, forKey: .assignment)
+        isExample = (try? c.decodeIfPresent(Bool.self, forKey: .isExample)) ?? false
+        addedAt = (try? c.decodeIfPresent(Date.self, forKey: .addedAt)) ?? Date()
+        bestStars = (try? c.decodeIfPresent(Int.self, forKey: .bestStars)) ?? 0
+        bestAccuracy = (try? c.decodeIfPresent(Double.self, forKey: .bestAccuracy)) ?? 0
+        timesPlayed = (try? c.decodeIfPresent(Int.self, forKey: .timesPlayed)) ?? 0
+        isRenamed = try? c.decodeIfPresent(Bool.self, forKey: .isRenamed)
+    }
+}
+
+/// En rad i filen som inte gick att läsa hoppas över, i stället för att hela biblioteket går förlorat.
+private struct LossyStoredSong: Decodable {
+    let song: StoredSong?
+
+    init(from decoder: Decoder) throws {
+        song = try? StoredSong(from: decoder)
+    }
 }
 
 @MainActor
@@ -114,9 +156,26 @@ final class SongStore {
     }
 
     private func load() {
+        // Ingen fil: första starten.
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
         guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? JSONDecoder().decode([StoredSong].self, from: data) else { return }
-        songs = decoded
+              let decoded = try? JSONDecoder().decode([LossyStoredSong].self, from: data) else {
+            keepUnreadableFile()
+            return
+        }
+        songs = decoded.compactMap(\.song)
+        // Gick någon låt inte att läsa finns den kvar i kopian.
+        if songs.count < decoded.count {
+            keepUnreadableFile()
+            save()
+        }
+    }
+
+    /// Sparar undan en fil som inte gick att läsa, innan den skrivs över med ett nytt bibliotek.
+    private func keepUnreadableFile() {
+        let stamp = Int(Date().timeIntervalSince1970)
+        let copy = fileURL.deletingLastPathComponent().appendingPathComponent("songs-oläsbar-\(stamp).json")
+        try? FileManager.default.copyItem(at: fileURL, to: copy)
     }
 
     private func save() {
