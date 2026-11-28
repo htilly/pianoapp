@@ -11,7 +11,7 @@ Appen heter Follow The Tune i App Store och på enheten, och Xcode-projektet och
 
 ## Klart i projektet
 
-- Bundle-id `unotilly.PianoFlow`, version 2.0.0 och bygge 20261105
+- Bundle-id `unotilly.PianoFlow`, version 2.0.0 och bygge 20261128
 - Appens namn på enheten och i Bluetooth-frågan på alla språk
 - `PrivacyInfo.xcprivacy`: ingen spårning, ingen datainsamling och skälet till `UserDefaults`
 - `ITSAppUsesNonExemptEncryption = false`, så att frågan om kryptering slipper besvaras för varje bygge
@@ -24,7 +24,7 @@ Appen heter Follow The Tune i App Store och på enheten, och Xcode-projektet och
 ### 1. Kontrollera
 
 - [ ] Att `unotilly.PianoFlow` tillhör teamet `6BQVHUFLD4`, som projektet signerar med
-- [ ] Att bygge 20261105 är högre än det senaste du laddat upp. Öka numret för varje ny uppladdning
+- [ ] Att bygge 20261128 är högre än det senaste du laddat upp. Öka numret för varje ny uppladdning
 - [ ] Att `code@tilly.se` tas emot, eftersom adressen står på webbsidorna och i granskningsanteckningarna
 
 ### 2. Publicera webbsidorna

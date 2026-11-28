@@ -11,7 +11,7 @@ incheckad). Bifoga den under Attachment i App Review Information.
 Thank you for the review. Here is the information you asked for.
 
 1. SCREEN RECORDING
-The screen recording is attached to this submission. It was made in the iOS Simulator (iPad, iOS 27.2) with the same build, and starts with launching the app from the home screen. It shows the song library, practicing in Wait for me mode on the on-screen keyboard, Play along, Listen with a lower tempo, choosing hands, importing a song as ABC notation, and the piano connection settings. The app works the same on a physical iPad or iPhone, where a digital piano can also be connected with MIDI.
+The screen recording is attached to this submission. It was made in the iOS Simulator (iPad, iOS 27.2) with an earlier build of version 2.0.0, and starts with launching the app from the home screen. It shows the song library, practicing in Wait for me mode on the on-screen keyboard, Play along, Listen with a lower tempo, choosing hands, importing a song as ABC notation, and the piano connection settings. The app works the same on a physical iPad or iPhone, where a digital piano can also be connected with MIDI. The optional microphone button described in section 3 was added after the recording and is not shown in it.
 
 2. PURPOSE AND AUDIENCE
 Follow The Tune teaches piano to beginners, children and adults. It was first made for an 11-year-old learning the piano at home. Most piano apps only let you practice the songs they sell. Follow The Tune lets you practice any song you have as a MIDI file or ABC notation, with sheet music, falling notes and instant feedback from a digital piano. There is no subscription and no in-app purchase.
