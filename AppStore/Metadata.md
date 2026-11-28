@@ -64,10 +64,11 @@ SEE WHAT TO PLAY
 CONNECT YOUR PIANO
 • MIDI over USB or Bluetooth, connected from inside the app
 • The app can send its notes to your piano or play them on the device
+• No MIDI? Turn on the microphone and the app listens to an acoustic piano
 • No piano nearby? Try it with the on-screen keyboard, one key at a time
 
 PRIVATE BY DESIGN
-No account, no ads and no data collection. Your songs stay on your device, and everything works offline.
+No account, no ads and no data collection. Your songs stay on your device, sound from the microphone is never recorded or sent, and everything works offline.
 
 Follow The Tune works best with a digital piano or keyboard with MIDI. Import music that you own or that is free to use.
 ```
@@ -77,7 +78,7 @@ Follow The Tune works best with a digital piano or keyboard with MIDI. Import mu
 Follow The Tune has been rebuilt from the ground up.
 
 • Import your own songs: MIDI files and ABC notation, with no per-song fees
-• Connect your piano with MIDI over USB or Bluetooth
+• Connect your piano with MIDI over USB or Bluetooth, or let the app listen with the microphone
 • Three ways to practice: Wait for me, Play along and Listen
 • Real sheet music and falling notes, with lit keys and instant feedback on every note
 • Practice one hand at a time, adjust the tempo and loop difficult bars
@@ -131,10 +132,11 @@ SE VAD DU SKA SPELA
 ANSLUT DITT PIANO
 • MIDI via USB eller Bluetooth, anslutet inifrån appen
 • Appen kan skicka sina toner till pianot eller spela dem i enheten
+• Ingen MIDI? Slå på mikrofonen, så lyssnar appen på ett vanligt piano
 • Inget piano i närheten? Prova med skärmklaviaturen, en tangent i taget
 
 INTEGRITET FRÅN GRUNDEN
-Inget konto, ingen reklam och ingen datainsamling. Dina låtar stannar på din enhet och allt fungerar utan internet.
+Inget konto, ingen reklam och ingen datainsamling. Dina låtar stannar på din enhet, ljudet från mikrofonen spelas aldrig in eller skickas, och allt fungerar utan internet.
 
 Follow The Tune fungerar bäst med ett digitalpiano eller keyboard med MIDI. Importera musik som du äger eller som är fri att använda.
 ```
@@ -144,7 +146,7 @@ Follow The Tune fungerar bäst med ett digitalpiano eller keyboard med MIDI. Imp
 Follow The Tune är ombyggd från grunden.
 
 • Importera egna låtar: MIDI-filer och ABC-noter, utan kostnad per låt
-• Anslut ditt piano med MIDI via USB eller Bluetooth
+• Anslut ditt piano med MIDI via USB eller Bluetooth, eller låt appen lyssna med mikrofonen
 • Tre sätt att öva: Vänta på mig, Spela med och Lyssna
 • Riktiga noter och fallande noter, med tangenter som lyser och direkt återkoppling på varje ton
 • Öva en hand i taget, ändra tempot och loopa svåra takter

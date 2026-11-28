@@ -579,7 +579,9 @@ private struct TuneParser {
                 }
             }
             if hasNotes {
-                names[trackNo] = voiceNames[vi] ?? (voices.count > 1 ? "Stämma \(voice.id)" : "Melodi")
+                names[trackNo] = voiceNames[vi] ?? (voices.count > 1
+                    ? String.localizedStringWithFormat(NSLocalizedString("Stämma %@", comment: ""), "\(voice.id)")
+                    : NSLocalizedString("Melodi", comment: ""))
                 if voice.bassClef { bass.insert(trackNo) }
                 trackNo += 1
             }

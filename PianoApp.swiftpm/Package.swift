@@ -23,7 +23,7 @@ let package = Package(
             targets: ["AppModule"],
             bundleIdentifier: "unotilly.PianoFlow",
             displayVersion: "2.0.0",
-            bundleVersion: "20261105",
+            bundleVersion: "20261128",
             appIcon: .asset("AppIcon"),
             accentColor: .asset("AccentColor"),
             supportedDeviceFamilies: [
