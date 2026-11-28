@@ -4,3 +4,6 @@
 xcuserdata/
 .DS_Store
 PianoApp.swiftpm/.build/
+
+# Skärminspelning till App Review: för stor för git, bifogas i App Store Connect.
+AppStore/ReviewRecording/
