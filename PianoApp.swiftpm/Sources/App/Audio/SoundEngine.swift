@@ -12,9 +12,15 @@ final class SoundEngine: @unchecked Sendable {
     private var voices: [Voice] = []
     private var sampleRate: Double = 44_100
     private(set) var isRunning = false
+    /// Ljudsessionen och motorn startas här och inte på huvudtråden, där de kan låsa gränssnittet.
+    /// Mikrofonen använder samma kö, så att bytena mellan lyssna och spela sker i ordning.
+    let sessionQueue = DispatchQueue(label: "followthetune.ljudsession", qos: .userInitiated)
 
     var volume: Float = 0.8 {
-        didSet { engine.mainMixerNode.outputVolume = volume }
+        didSet {
+            let volume = volume
+            sessionQueue.async { [engine] in engine.mainMixerNode.outputVolume = volume }
+        }
     }
 
     private struct Voice {
@@ -28,8 +34,10 @@ final class SoundEngine: @unchecked Sendable {
     }
 
     init() {
-        configureSession()
-        build()
+        sessionQueue.async { [weak self] in
+            self?.configureSession()
+            self?.build()
+        }
         let center = NotificationCenter.default
         center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             // Starta först när avbrottet (t.ex. ett samtal) är över, inte när det börjar.
@@ -73,11 +81,17 @@ final class SoundEngine: @unchecked Sendable {
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         engine.mainMixerNode.outputVolume = volume
-        start()
+        startOnQueue()
     }
 
+    /// Går att anropa från huvudtråden: själva starten sker på `sessionQueue`.
     func start() {
         guard !engine.isRunning else { return }
+        sessionQueue.async { [weak self] in self?.startOnQueue() }
+    }
+
+    private func startOnQueue() {
+        guard sourceNode != nil, !engine.isRunning else { return }
         do {
             try AVAudioSession.sharedInstance().setActive(true)
             try engine.start()

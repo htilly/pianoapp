@@ -45,9 +45,14 @@ final class MicListener {
         guard state == .starting else { return }
 
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
-            try session.setActive(true)
+            // Ljudsessionen byts utanför huvudtråden, där bytet kan låsa gränssnittet.
+            try await Self.onSessionQueue {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
+                try session.setActive(true)
+            }
+            // Användaren kan ha hunnit stänga av igen under bytet.
+            guard state == .starting else { return }
 
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
@@ -87,10 +92,26 @@ final class MicListener {
         if engine.isRunning { engine.stop() }
         processor = nil
         // Tillbaka till ren uppspelning, och se till att ljudmotorn går igen.
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-        try? session.setActive(true)
-        SoundEngine.shared.start()
+        let sound = SoundEngine.shared
+        sound.sessionQueue.async {
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? session.setActive(true)
+            sound.start()
+        }
+    }
+
+    private static func onSessionQueue(_ work: @escaping @Sendable () throws -> Void) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            SoundEngine.shared.sessionQueue.async {
+                do {
+                    try work()
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 
     private func deliver(changes: [NoteTracker.Change], level: Float, heard: Set<Int>) {
