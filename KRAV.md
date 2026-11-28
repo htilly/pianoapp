@@ -22,6 +22,9 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   (inbyggd synt). Val: Automatiskt / Pianot / iPaden / Båda.
 - Eko-skydd: toner som appen själv skickat ignoreras om pianot skickar tillbaka dem (80 ms).
 - Skärmklaviatur för test utan piano.
+- Mikrofon: utan MIDI-piano kan appen lyssna på ett vanligt piano och höra vilka toner som spelas
+  (enstaka toner och ackord, ungefär C3–C7). Appens egna toner tystnar medan mikrofonen lyssnar, och
+  mikrofonen stängs av när appen lämnar förgrunden. Ljudet sparas eller skickas aldrig.
 
 ### Import av låtar
 - Klistra in ABC-text (även flera låtar med `X:` på en gång), MIDI som base64 eller hex.

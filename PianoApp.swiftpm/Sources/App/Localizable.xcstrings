@@ -4380,6 +4380,146 @@
         }
       }
     },
+    "Ingen mikrofon hittades." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Mikrofon gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No microphone found."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun micro trouvé."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到麦克风。"
+          }
+        }
+      }
+    },
+    "Kunde inte lyssna" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören nicht möglich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't listen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'écouter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法聆听"
+          }
+        }
+      }
+    },
+    "Lyssna med mikrofon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Mikrofon zuhören"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen with microphone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter avec le micro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用麦克风聆听"
+          }
+        }
+      }
+    },
+    "Mikrofonen är avstängd" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mikrofon ist aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone is off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le micro est désactivé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风已关闭"
+          }
+        }
+      }
+    },
+    "Tillåt mikrofonen för appen under Inställningar > Integritet och säkerhet > Mikrofon om du vill att appen ska lyssna på pianot. Du kan alltid använda skärmklaviaturen eller ett MIDI-piano i stället." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube das Mikrofon für die App unter Einstellungen > Datenschutz & Sicherheit > Mikrofon, wenn die App dem Klavier zuhören soll. Du kannst immer die Bildschirmtastatur oder ein MIDI-Klavier verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow the microphone for the app under Settings > Privacy & Security > Microphone if you want the app to listen to the piano. You can always use the on-screen keyboard or a MIDI piano instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise le micro pour l'app dans Réglages > Confidentialité et sécurité > Micro si tu veux que l'app écoute le piano. Tu peux toujours utiliser le clavier à l'écran ou un piano MIDI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果想让 App 聆听钢琴，请在“设置 > 隐私与安全性 > 麦克风”中允许此 App 使用麦克风。你也可以随时使用屏幕键盘或 MIDI 钢琴。"
+          }
+        }
+      }
+    },
     "Spår %d" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -127,6 +127,11 @@ struct PracticeView: View {
             }
         }
         .animation(.easeOut(duration: 0.25), value: controller.showResult)
+        .alert(micAlertTitle, isPresented: micAlertBinding) {
+            Button("OK", role: .cancel) { controller.mic.stop() }
+        } message: {
+            Text(micAlertMessage)
+        }
         .onAppear { controller.attach() }
         .onDisappear { controller.detach() }
         .onChange(of: scenePhase) { _, phase in
@@ -137,6 +142,44 @@ struct PracticeView: View {
                 scoreDragAnchor = nil
                 controller.endScrub()
             }
+        }
+    }
+
+    // MARK: - Mikrofon
+
+    /// Lyssna på ett vanligt piano med mikrofonen (när man inte har MIDI).
+    private func micChip(height: CGFloat) -> some View {
+        ToggleChip(title: "Lyssna med mikrofon", systemImage: "mic.fill", isOn: micBinding, iconOnly: true, height: height)
+    }
+
+    private var micBinding: Binding<Bool> {
+        Binding(get: { controller.mic.isOn }, set: { _ in controller.toggleMic() })
+    }
+
+    private var micAlertBinding: Binding<Bool> {
+        Binding(
+            get: {
+                switch controller.mic.state {
+                case .denied, .failed: return true
+                default: return false
+                }
+            },
+            set: { _ in }
+        )
+    }
+
+    private var micAlertTitle: LocalizedStringKey {
+        controller.mic.state == .denied ? "Mikrofonen är avstängd" : "Kunde inte lyssna"
+    }
+
+    private var micAlertMessage: String {
+        switch controller.mic.state {
+        case .denied:
+            return String(localized: "Tillåt mikrofonen för appen under Inställningar > Integritet och säkerhet > Mikrofon om du vill att appen ska lyssna på pianot. Du kan alltid använda skärmklaviaturen eller ett MIDI-piano i stället.")
+        case let .failed(message):
+            return message
+        default:
+            return ""
         }
     }
 
@@ -371,6 +414,7 @@ struct PracticeView: View {
         HStack(spacing: 8) {
             displayMenu(showTitle: true, height: 44)
             ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true)
+            micChip(height: 44)
             if controller.config.mode != .listen && !otherParts.isEmpty {
                 ToggleChip(title: "Komp: appen spelar andra handen", systemImage: "music.note.list",
                            isOn: accompanimentBinding, iconOnly: true)
@@ -460,6 +504,8 @@ struct PracticeView: View {
                 displayMenu(showTitle: false, height: 40)
 
                 ToggleChip(title: "Metronom", systemImage: "metronome.fill", isOn: metronomeBinding, iconOnly: true, height: 40)
+
+                micChip(height: 40)
 
                 if controller.config.mode != .listen && !otherParts.isEmpty {
                     ToggleChip(title: "Komp: appen spelar andra handen", systemImage: "music.note.list",

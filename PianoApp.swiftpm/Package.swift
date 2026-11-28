@@ -37,7 +37,8 @@ let package = Package(
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             capabilities: [
-                .bluetoothAlways(purposeString: "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano.")
+                .bluetoothAlways(purposeString: "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano."),
+                .microphone(purposeString: "Follow The Tune lyssnar med mikrofonen på ditt piano för att höra vilka toner du spelar. Ljudet sparas eller skickas aldrig.")
             ],
             appCategory: .education
         )
