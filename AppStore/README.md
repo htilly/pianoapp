@@ -37,6 +37,7 @@ Lägg till App Store-länken i `docs/index.md` när appen är publik.
 
 - [ ] Riktigt piano över USB och Bluetooth
 - [ ] Ljudet från enheten med och utan piano
+- [ ] Mikrofonen: behörighetsfrågan visas, appen känner igen toner från ett vanligt piano, och mikrofonen stängs av när appen lämnar förgrunden
 - [ ] Import av en MIDI-fil från appen Filer
 - [ ] Uppdatering från den tidigare versionen via TestFlight. Kontrollera att appen startar och att inget viktigt försvinner. Sparad data från version 1 kan inte läsas om formatet skiljer sig
 
