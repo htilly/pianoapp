@@ -4,7 +4,8 @@ Färdiga bilder för uppladdning ligger i `en/` och `sv/`, en mapp per skärmsto
 
 | Mapp | Fält i App Store Connect | Storlek |
 |---|---|---|
-| `iphone-6.9` | iPhone 6.9" Display | 1320 × 2868 |
+| `iphone-6.3` | iPhone med Dynamic Island, 6,1" och 6,3" | 1206 × 2622 |
+| `iphone-6.9` | iPhone 6.9" Display, om App Store Connect visar den platsen | 1320 × 2868 |
 | `ipad-13` | iPad 13" Display | 2752 × 2064 |
 
 Apple skalar bilderna till mindre skärmar. Ordningen i filnamnen är tänkt ordning i butiken, med

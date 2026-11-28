@@ -32,10 +32,11 @@ let captions = [
             sv: ("Anslut ditt piano", "MIDI via USB eller Bluetooth.")),
 ]
 
-struct Device { let name: String; let size: CGSize; let title: CGFloat; let body: CGFloat; let top: CGFloat; let side: CGFloat; let corner: CGFloat }
+struct Device { let name: String; let size: CGSize; let title: CGFloat; let body: CGFloat; let top: CGFloat; let side: CGFloat; let corner: CGFloat; var source: String? = nil }
 
 let devices = [
     Device(name: "iphone-6.9", size: CGSize(width: 1320, height: 2868), title: 96, body: 50, top: 150, side: 90, corner: 70),
+    Device(name: "iphone-6.3", size: CGSize(width: 1206, height: 2622), title: 88, body: 46, top: 137, side: 82, corner: 64, source: "iphone-6.9"),
     Device(name: "ipad-13", size: CGSize(width: 2752, height: 2064), title: 104, body: 54, top: 90, side: 300, corner: 44),
 ]
 
@@ -76,7 +77,7 @@ for lang in ["en", "sv"] {
     for device in devices {
         var number = 0
         for caption in captions {
-            let raw = root.appendingPathComponent("raw/\(lang)/\(device.name)/\(caption.name).png")
+            let raw = root.appendingPathComponent("raw/\(lang)/\(device.source ?? device.name)/\(caption.name).png")
             guard let source = NSImage(contentsOf: raw)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { continue }
             number += 1
             let text = lang == "en" ? caption.en : caption.sv
