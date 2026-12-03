@@ -40,7 +40,9 @@ let package = Package(
                 .bluetoothAlways(purposeString: "Follow The Tune använder Bluetooth för att ansluta till ditt MIDI-piano."),
                 .microphone(purposeString: "Follow The Tune lyssnar med mikrofonen på ditt piano för att höra vilka toner du spelar. Ljudet sparas eller skickas aldrig.")
             ],
-            appCategory: .education
+            appCategory: .education,
+            // Samma Info.plist som Xcode-projektet: tillåter http för länkar till låtar, och sätter startskärmen.
+            additionalInfoPlistContentFilePath: "Info.plist"
         )
     ],
     targets: [

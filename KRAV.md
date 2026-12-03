@@ -77,7 +77,7 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
 - Låtar sparas lokalt (JSON i appens dokumentmapp). Inget konto.
 - Nätverket används bara när man själv klistrar in en länk till en låt (`SongDownloader`): appen hämtar den filen,
   utan kakor och cache, och skickar inget annat. Eftersom många MIDI-arkiv bara har http tillåts det i
-  `Info.plist` (`NSAllowsArbitraryLoads`).
+  `Info.plist` (`NSAllowsArbitraryLoads`), som både Xcode-projektet och `Package.swift` läser.
 
 ## Plattformskrav
 - iOS 17+, iPad och iPhone, stående och liggande.
