@@ -683,6 +683,34 @@
         }
       }
     },
+    "Det där är ingen länk. En länk börjar med http:// eller https://." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Link. Ein Link beginnt mit http:// oder https://."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is not a link. A link starts with http:// or https://."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n'est pas un lien. Un lien commence par http:// ou https://."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是链接。链接以 http:// 或 https:// 开头。"
+          }
+        }
+      }
+    },
     "Det finns ingen fil på den länken (fel %lld). Kontrollera att länken är rätt." : {
       "localizations" : {
         "de" : {
@@ -763,6 +791,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件太大，不像是曲子。请使用 MIDI 或 ABC 文件的链接。"
+          }
+        }
+      }
+    },
+    "Hämta från länk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Link laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from URL"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis un lien"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从链接导入"
           }
         }
       }
@@ -851,6 +907,34 @@
         }
       }
     },
+    "Klistra in länken till en MIDI- eller ABC-fil." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge den Link zu einer MIDI- oder ABC-Datei ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the link to a MIDI or ABC file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colle le lien vers un fichier MIDI ou ABC."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴 MIDI 或 ABC 文件的链接。"
+          }
+        }
+      }
+    },
     "Känner inte igen formatet. Klistra in ABC-noter, en länk till en MIDI- eller ABC-fil, eller en MIDI-fil som base64/hex." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -932,6 +1016,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存前先听一听曲子"
+          }
+        }
+      }
+    },
+    "Länk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接"
           }
         }
       }

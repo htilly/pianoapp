@@ -185,7 +185,7 @@ C D E F | G A B c |]
 2. In the library, tap "Add song", or + on iPhone.
 3. Tap "Paste", then "Save".
 
-The app reads the clipboard only when the user taps "Paste". MIDI and ABC files can also be chosen from the Files app with "Choose file", or downloaded by pasting a link to the file (for example http://piano-midi.de/midis/mozart/mz_311_1.mid) and tapping "Get the song". Many free MIDI archives only offer http, so the app allows http for these user-entered links (NSAllowsArbitraryLoads). The play button in the preview plays the song before it is saved. Opening files from other apps or the share sheet is not supported.
+The app reads the clipboard only when the user taps "Paste". MIDI and ABC files can also be chosen from the Files app with "Choose file", or downloaded by tapping "Import from URL" and pasting a link to the file (for example http://piano-midi.de/midis/mozart/mz_311_1.mid). Many free MIDI archives only offer http, so the app allows http for these user-entered links (NSAllowsArbitraryLoads). The play button in the preview plays the song before it is saved. Opening files from other apps or the share sheet is not supported.
 
 TESTING WITH A MIDI KEYBOARD (OPTIONAL)
 USB: Connect the keyboard. It is detected automatically.
