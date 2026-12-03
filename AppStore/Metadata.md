@@ -22,27 +22,29 @@ Kopiera in fälten för respektive språk. Längderna kontrolleras med
 
 <!-- field:en:subtitle:30 -->
 ```
-Play your own songs on piano
+Import and play your own MIDI
 ```
 
 <!-- field:en:promo:170 -->
 ```
-Import your own MIDI files and learn them with real sheet music, falling notes and instant feedback. No subscription and no per-song fees.
+Import your own MIDI files and learn them with sheet music, falling notes and instant feedback. No song store, no subscription. You never pay for a song.
 ```
 
 <!-- field:en:keywords:100 -->
 ```
-midi,keyboard,lessons,learn,falling,notes,import,abc,practice,beginner,kids,sheet,bluetooth
+piano,keyboard,lessons,learn,falling,notes,abc,practice,beginner,kids,sheet,bluetooth,songs,music
 ```
 
 <!-- field:en:description:4000 -->
 ```
-Learn the songs you actually want to play.
+Import your own MIDI files and learn them on your piano. There are no songs to buy.
 
-Most piano apps decide what you may play, and charge for more. Follow The Tune lets you bring your own music: import a MIDI file and start practicing it right away. No subscription and no per-song fees. Add as many songs as you like.
+Most piano apps decide what you may play, and charge for more. Follow The Tune has no song store. You bring the music: import any MIDI file and start practicing it right away. No subscription, no in-app purchases and no per-song fees. Add as many songs as you like.
 
-YOUR SONGS, YOUR LIBRARY
-• Import MIDI files (.mid) and ABC notation from the Files app, from a link, or paste them in
+YOUR OWN MIDI FILES
+• Import any MIDI file (.mid) from the Files app, or paste a link to one and the app downloads it
+• ABC notation works too, as a file, a link or pasted text
+• Nothing to unlock: every song you import is yours to practice in every mode
 • Listen to a song before you save it
 • Automatic split between right and left hand, which you can adjust for every track
 • Example songs are included, so you can start at once
@@ -78,7 +80,8 @@ Follow The Tune works best with a digital piano or keyboard with MIDI. Import mu
 ```
 Follow The Tune has been rebuilt from the ground up.
 
-• Import your own songs: MIDI files and ABC notation, with no per-song fees
+• Import your own MIDI files, from the Files app or from a link. There are no songs to buy and no per-song fees
+• ABC notation can be imported too
 • Connect your piano with MIDI over USB or Bluetooth, or let the app listen with the microphone
 • Three ways to practice: Wait for me, Play along and Listen
 • Real sheet music and falling notes, with lit keys and instant feedback on every note
@@ -91,27 +94,29 @@ Follow The Tune has been rebuilt from the ground up.
 
 <!-- field:sv:subtitle:30 -->
 ```
-Spela dina egna låtar på piano
+Öva på dina egna MIDI-filer
 ```
 
 <!-- field:sv:promo:170 -->
 ```
-Importera dina egna MIDI-filer och lär dig dem med riktiga noter, fallande noter och direkt återkoppling. Ingen prenumeration och ingen kostnad per låt.
+Importera dina egna MIDI-filer och lär dig dem med noter, fallande noter och direkt återkoppling. Ingen låtbutik, ingen prenumeration. Du betalar aldrig för en låt.
 ```
 
 <!-- field:sv:keywords:100 -->
 ```
-midi,keyboard,lektion,lära,fallande,noter,importera,abc,öva,nybörjare,barn,lärare,bluetooth,musik
+piano,keyboard,lektion,lära,fallande,noter,importera,abc,nybörjare,barn,lärare,bluetooth,musik,låtar
 ```
 
 <!-- field:sv:description:4000 -->
 ```
-Lär dig låtarna du faktiskt vill spela.
+Importera dina egna MIDI-filer och lär dig dem på ditt piano. Det finns inga låtar att köpa.
 
-De flesta pianoappar bestämmer vad du får spela och tar betalt för mer. Med Follow The Tune tar du med din egen musik: importera en MIDI-fil och börja öva direkt. Ingen prenumeration och ingen kostnad per låt. Lägg till hur många låtar du vill.
+De flesta pianoappar bestämmer vad du får spela och tar betalt för mer. Follow The Tune har ingen låtbutik. Du tar med musiken: importera vilken MIDI-fil som helst och börja öva direkt. Ingen prenumeration, inga köp i appen och ingen kostnad per låt. Lägg till hur många låtar du vill.
 
-DINA LÅTAR, DITT BIBLIOTEK
-• Importera MIDI-filer (.mid) och ABC-noter från appen Filer, från en länk, eller klistra in dem
+DINA EGNA MIDI-FILER
+• Importera vilken MIDI-fil (.mid) som helst från appen Filer, eller klistra in en länk till den så hämtar appen filen
+• ABC-noter fungerar också, som fil, länk eller inklistrad text
+• Inget att låsa upp: varje låt du importerar kan du öva på i alla lägen
 • Lyssna på låten innan du sparar den
 • Automatisk uppdelning mellan höger och vänster hand, som du kan ändra för varje spår
 • Exempellåtar ingår, så att du kan börja direkt
@@ -147,7 +152,8 @@ Follow The Tune fungerar bäst med ett digitalpiano eller keyboard med MIDI. Imp
 ```
 Follow The Tune är ombyggd från grunden.
 
-• Importera egna låtar: MIDI-filer och ABC-noter, utan kostnad per låt
+• Importera dina egna MIDI-filer, från appen Filer eller från en länk. Det finns inga låtar att köpa och ingen kostnad per låt
+• Även ABC-noter kan importeras
 • Anslut ditt piano med MIDI via USB eller Bluetooth, eller låt appen lyssna med mikrofonen
 • Tre sätt att öva: Vänta på mig, Spela med och Lyssna
 • Riktiga noter och fallande noter, med tangenter som lyser och direkt återkoppling på varje ton
