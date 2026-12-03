@@ -5,15 +5,15 @@ title: Follow The Tune
 
 # Follow The Tune
 
-**Learn the songs you actually want to play.**
+**Import your own MIDI files. There are no songs to buy.**
 
-Import your own MIDI files and practice them on your piano with real sheet music, falling notes and instant feedback. No subscription and no per-song fees.
+Practice the songs you actually want to play on your piano, with real sheet music, falling notes and instant feedback. No song store, no subscription and no per-song fees.
 
 [Support]({{ '/support/' | relative_url }}) · [Privacy Policy]({{ '/privacy/' | relative_url }})
 
 ## Features
 
-- **Your own songs:** import MIDI files and ABC notation, as many as you like
+- **Your own MIDI files:** import them from the Files app or from a link, as many as you like. ABC notation works too
 - **Three ways to practice:** Wait for me, Play along and Listen
 - **One hand or both:** the app can play the other part
 - **Tempo from 25 to 150 percent,** metronome and A-B loop
@@ -28,7 +28,7 @@ Requires iOS or iPadOS 17 or later. Works best with a digital piano or keyboard 
 
 ## På svenska
 
-**Lär dig låtarna du faktiskt vill spela.** Importera dina egna MIDI-filer och öva på ditt piano med riktiga noter, fallande noter och direkt återkoppling. Ingen prenumeration och ingen kostnad per låt.
+**Importera dina egna MIDI-filer. Det finns inga låtar att köpa.** Öva på låtarna du faktiskt vill spela på ditt piano, med riktiga noter, fallande noter och direkt återkoppling. Ingen låtbutik, ingen prenumeration och ingen kostnad per låt.
 
 [Support]({{ '/support/' | relative_url }}) · [Sekretesspolicy]({{ '/privacy/' | relative_url }})
 
