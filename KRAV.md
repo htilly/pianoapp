@@ -29,8 +29,8 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
 ### Import av låtar
 - Klistra in ABC-text (även flera låtar med `X:` på en gång), MIDI som base64 eller hex.
 - Välj fil (.mid / .abc / .txt) via Filer.
-- Klistra in en länk (http eller https) till en MIDI- eller ABC-fil, så hämtas filen. Länken läses i samma
-  ruta som noterna. En länk till en webbsida ger ett fel som säger att länken ska gå till själva filen.
+- Klistra in en länk (http eller https) till en MIDI- eller ABC-fil, så hämtas filen. Knappen Hämta från länk
+  öppnar en ruta för länken, och en länk som klistras in bland noterna hämtas också. En länk till en webbsida ger ett fel som säger att länken ska gå till själva filen.
   Filer över 5 MB tas inte emot.
 - Lyssna innan låten sparas: en spela-knapp i förhandsvisningen spelar låten med de händer som är valda,
   på pianot eller i enheten enligt inställningen. Hittas flera låtar har varje låt sin egen knapp.

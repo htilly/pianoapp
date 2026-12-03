@@ -19,6 +19,8 @@ struct ImportView: View {
     /// En länk hämtas just nu.
     @State private var isLoading = false
     @State private var loadTask: Task<Void, Never>?
+    @State private var showLinkPrompt = false
+    @State private var linkText = ""
     /// Spelar upp låten innan den sparas.
     @State private var player = SongPreviewPlayer()
     @Environment(\.horizontalSizeClass) private var hSize
@@ -89,6 +91,16 @@ struct ImportView: View {
             .fileImporter(isPresented: $showFilePicker, allowedContentTypes: fileTypes) { result in
                 handleFile(result)
             }
+            .alert("Hämta från länk", isPresented: $showLinkPrompt) {
+                TextField(text: $linkText, prompt: Text(verbatim: "https://")) { Text("Länk") }
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Hämta låten") { downloadLink() }
+                Button("Avbryt", role: .cancel) {}
+            } message: {
+                Text("Klistra in länken till en MIDI- eller ABC-fil.")
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Tonerna ska inte klinga kvar när appen lämnar förgrunden.
                 if phase != .active { player.stop() }
@@ -151,6 +163,15 @@ struct ImportView: View {
             showFilePicker = true
         } label: {
             Label("Välj fil", systemImage: "folder")
+        }
+        .buttonStyle(QuietButtonStyle())
+        .disabled(isLoading)
+
+        Button {
+            linkText = ""
+            showLinkPrompt = true
+        } label: {
+            Label("Hämta från länk", systemImage: "link")
         }
         .buttonStyle(QuietButtonStyle())
         .disabled(isLoading)
@@ -265,6 +286,18 @@ struct ImportView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    /// Länken som skrevs i rutan Hämta från länk. Saknas http:// eller https:// provas https.
+    private func downloadLink() {
+        error = nil
+        let link = linkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !link.isEmpty else { return }
+        guard let url = SongImporter.downloadURL(in: link.contains("://") ? link : "https://" + link) else {
+            error = String(localized: "Det där är ingen länk. En länk börjar med http:// eller https://.")
+            return
+        }
+        download(url)
     }
 
     private func download(_ url: URL) {
