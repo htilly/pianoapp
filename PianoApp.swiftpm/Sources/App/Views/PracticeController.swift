@@ -319,20 +319,9 @@ final class PracticeController {
 
     // MARK: - Ljud
 
-    private var pianoOut: Bool {
-        guard midi.canSend else { return false }
-        switch settings.soundOutput {
-        case .automatic, .piano, .both: return true
-        case .device: return false
-        }
-    }
+    private var pianoOut: Bool { settings.soundOutput.playsOnPiano(connected: midi.canSend) }
 
-    private var deviceOut: Bool {
-        switch settings.soundOutput {
-        case .automatic, .piano: return !midi.canSend
-        case .device, .both: return true
-        }
-    }
+    private var deviceOut: Bool { settings.soundOutput.playsOnDevice(pianoConnected: midi.canSend) }
 
     private func play(_ events: [EngineEvent]) {
         let muted = micMutesApp

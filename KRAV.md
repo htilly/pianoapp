@@ -29,6 +29,11 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
 ### Import av låtar
 - Klistra in ABC-text (även flera låtar med `X:` på en gång), MIDI som base64 eller hex.
 - Välj fil (.mid / .abc / .txt) via Filer.
+- Klistra in en länk (http eller https) till en MIDI- eller ABC-fil, så hämtas filen. Länken läses i samma
+  ruta som noterna. En länk till en webbsida ger ett fel som säger att länken ska gå till själva filen.
+  Filer över 5 MB tas inte emot.
+- Lyssna innan låten sparas: en spela-knapp i förhandsvisningen spelar låten med de händer som är valda,
+  på pianot eller i enheten enligt inställningen. Hittas flera låtar har varje låt sin egen knapp.
 - ABC-stöd: huvudfält X T M L Q K V, tonarter och kyrkotonarter, förtecken (gäller takten ut),
   oktaver, notlängder, pauser, ackord, bindebågar, punkterad rytm, trioler, repriser med
   1:a/2:a slut, flera stämmor, `clef=bass`. Text, ackordsymboler, ornament och förslag ignoreras.
@@ -69,7 +74,10 @@ En app som lär en 11-åring spela piano. Pianot har MIDI över **Bluetooth** oc
   med H, franska med do ré mi och övriga språk med B.
 - Inbyggda låtar: C-durskala, Blinka lilla stjärna, Mary Had a Little Lamb, Glädjens sång,
   Jingle Bells, Für Elise (början) – flera med två händer.
-- Låtar sparas lokalt (JSON i appens dokumentmapp). Inget konto, ingen nätverkstrafik.
+- Låtar sparas lokalt (JSON i appens dokumentmapp). Inget konto.
+- Nätverket används bara när man själv klistrar in en länk till en låt (`SongDownloader`): appen hämtar den filen,
+  utan kakor och cache, och skickar inget annat. Eftersom många MIDI-arkiv bara har http tillåts det i
+  `Info.plist` (`NSAllowsArbitraryLoads`).
 
 ## Plattformskrav
 - iOS 17+, iPad och iPhone, stående och liggande.

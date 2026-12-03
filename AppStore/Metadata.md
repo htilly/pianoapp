@@ -42,7 +42,8 @@ Learn the songs you actually want to play.
 Most piano apps decide what you may play, and charge for more. Follow The Tune lets you bring your own music: import a MIDI file and start practicing it right away. No subscription and no per-song fees. Add as many songs as you like.
 
 YOUR SONGS, YOUR LIBRARY
-• Import MIDI files (.mid) and ABC notation from the Files app, or paste them in
+• Import MIDI files (.mid) and ABC notation from the Files app, from a link, or paste them in
+• Listen to a song before you save it
 • Automatic split between right and left hand, which you can adjust for every track
 • Example songs are included, so you can start at once
 
@@ -110,7 +111,8 @@ Lär dig låtarna du faktiskt vill spela.
 De flesta pianoappar bestämmer vad du får spela och tar betalt för mer. Med Follow The Tune tar du med din egen musik: importera en MIDI-fil och börja öva direkt. Ingen prenumeration och ingen kostnad per låt. Lägg till hur många låtar du vill.
 
 DINA LÅTAR, DITT BIBLIOTEK
-• Importera MIDI-filer (.mid) och ABC-noter från appen Filer, eller klistra in dem
+• Importera MIDI-filer (.mid) och ABC-noter från appen Filer, från en länk, eller klistra in dem
+• Lyssna på låten innan du sparar den
 • Automatisk uppdelning mellan höger och vänster hand, som du kan ändra för varje spår
 • Exempellåtar ingår, så att du kan börja direkt
 
@@ -161,7 +163,7 @@ Skrivs på engelska eftersom de läses av Apples granskare. Knapparna följer en
 ```
 Follow The Tune 2.0 is a complete rewrite. The interface follows the device language (English, Swedish, German, French or Simplified Chinese). The labels below are the English ones.
 
-No MIDI keyboard, login or test files are needed. The app includes example songs, so the library is not empty on first launch. All data stays on the device and the app uses no network.
+No MIDI keyboard, login or test files are needed. The app includes example songs, so the library is not empty on first launch. All data stays on the device. The app uses the network only when the user pastes a link to a MIDI or ABC file, to download that file.
 
 TESTING WITHOUT A KEYBOARD
 1. Open the app. The library shows the example songs.
@@ -183,7 +185,7 @@ C D E F | G A B c |]
 2. In the library, tap "Add song", or + on iPhone.
 3. Tap "Paste", then "Save".
 
-The app reads the clipboard only when the user taps "Paste". MIDI and ABC files can also be chosen from the Files app with "Choose file". Opening files from other apps or the share sheet is not supported.
+The app reads the clipboard only when the user taps "Paste". MIDI and ABC files can also be chosen from the Files app with "Choose file", or downloaded by pasting a link to the file (for example http://piano-midi.de/midis/mozart/mz_311_1.mid) and tapping "Get the song". Many free MIDI archives only offer http, so the app allows http for these user-entered links (NSAllowsArbitraryLoads). The play button in the preview plays the song before it is saved. Opening files from other apps or the share sheet is not supported.
 
 TESTING WITH A MIDI KEYBOARD (OPTIONAL)
 USB: Connect the keyboard. It is detected automatically.

@@ -5,17 +5,21 @@ public enum SongImportError: Error, Equatable, LocalizedError {
     case invalidMIDI(String)
     case invalidABC(String)
     case noNotes
+    /// Länken gick till en webbsida och inte till en fil med noter.
+    case webPage
 
     public var errorDescription: String? {
         switch self {
         case .unrecognizedFormat:
-            return NSLocalizedString("Känner inte igen formatet. Klistra in ABC-noter, eller en MIDI-fil som base64/hex.", comment: "")
+            return NSLocalizedString("Känner inte igen formatet. Klistra in ABC-noter, en länk till en MIDI- eller ABC-fil, eller en MIDI-fil som base64/hex.", comment: "")
         case .invalidMIDI(let why):
             return String.localizedStringWithFormat(NSLocalizedString("Kunde inte läsa MIDI-filen: %@", comment: ""), why)
         case .invalidABC(let why):
             return String.localizedStringWithFormat(NSLocalizedString("Kunde inte läsa ABC-noterna: %@", comment: ""), why)
         case .noNotes:
             return NSLocalizedString("Hittade inga noter att spela.", comment: "")
+        case .webPage:
+            return NSLocalizedString("Länken går till en webbsida och inte till en låt. Kopiera länken till själva filen, som ofta slutar på .mid.", comment: "")
         }
     }
 }

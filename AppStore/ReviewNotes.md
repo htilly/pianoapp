@@ -34,7 +34,7 @@ K:C
 C D E F | G2 G2 | A A A A | G4 |
 
 4. EXTERNAL SERVICES
-None. The app uses no external services, servers, analytics, advertising, payment or AI services. It uses only Apple frameworks: CoreMIDI and CoreAudioKit (Bluetooth MIDI) for the piano, AVFoundation for sound and the microphone, and SwiftUI. Microphone audio is analyzed on the device to detect pitch, only while the microphone button is on. It is never recorded, stored or sent anywhere. Songs are stored locally on the device. The app works fully offline and collects no data.
+None. The app uses no external services, servers, analytics, advertising, payment or AI services. The only network use is when the user pastes a link to a MIDI or ABC file: the app then downloads that one file, without cookies. Many free MIDI archives only offer http, so http is allowed for these user-entered links (NSAllowsArbitraryLoads). It uses only Apple frameworks: CoreMIDI and CoreAudioKit (Bluetooth MIDI) for the piano, AVFoundation for sound and the microphone, and SwiftUI. Microphone audio is analyzed on the device to detect pitch, only while the microphone button is on. It is never recorded, stored or sent anywhere. Songs are stored locally on the device. Everything else works offline, and the app collects no data.
 
 5. REGIONAL DIFFERENCES
 None. The app works the same in all regions. Only the user interface language changes (English, Swedish, German, French and Simplified Chinese), and note names follow the language (for example C D E or do re mi).

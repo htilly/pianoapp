@@ -683,6 +683,344 @@
         }
       }
     },
+    "Det finns ingen fil på den länken (fel %lld). Kontrollera att länken är rätt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter diesem Link gibt es keine Datei (Fehler %lld). Prüfe, ob der Link stimmt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no file at that link (error %lld). Check that the link is correct."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'y a pas de fichier à ce lien (erreur %lld). Vérifie que le lien est correct."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个链接上没有文件（错误 %lld）。请检查链接是否正确。"
+          }
+        }
+      }
+    },
+    "Det gick inte att hämta låten. Kontrollera länken och att %@ har internet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lied konnte nicht geladen werden. Prüfe den Link und ob das %@ mit dem Internet verbunden ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't get the song. Check the link and that the %@ is connected to the internet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger le morceau. Vérifie le lien et que l'%@ est connecté à Internet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载曲子。请检查链接，并确认 %@ 已连接互联网。"
+          }
+        }
+      }
+    },
+    "Filen är för stor för att vara en låt. Använd en länk till en MIDI- eller ABC-fil." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist zu groß für ein Lied. Verwende einen Link zu einer MIDI- oder ABC-Datei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is too large to be a song. Use a link to a MIDI or ABC file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier est trop gros pour être un morceau. Utilise un lien vers un fichier MIDI ou ABC."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件太大，不像是曲子。请使用 MIDI 或 ABC 文件的链接。"
+          }
+        }
+      }
+    },
+    "Hämta låten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lied laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the song"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charger le morceau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载曲子"
+          }
+        }
+      }
+    },
+    "Hämtar låten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lied wird geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting the song"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement du morceau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载曲子"
+          }
+        }
+      }
+    },
+    "Klistra in ABC-noter här\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\neller en länk till en MIDI- eller ABC-fil." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge hier ABC-Noten ein\n\nX:1\nT:Mein Lied\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\noder einen Link zu einer MIDI- oder ABC-Datei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste ABC notes here\n\nX:1\nT:My song\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\nor a link to a MIDI or ABC file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colle des notes ABC ici\n\nX:1\nT:Mon morceau\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\nou un lien vers un fichier MIDI ou ABC."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里粘贴 ABC 乐谱\n\nX:1\nT:我的曲子\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\n或 MIDI、ABC 文件的链接。"
+          }
+        }
+      }
+    },
+    "Känner inte igen formatet. Klistra in ABC-noter, en länk till en MIDI- eller ABC-fil, eller en MIDI-fil som base64/hex." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Format ist unbekannt. Füge ABC-Noten ein, einen Link zu einer MIDI- oder ABC-Datei oder eine MIDI-Datei als Base64/Hex."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown format. Paste ABC notes, a link to a MIDI or ABC file, or a MIDI file as base64/hex."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format inconnu. Colle des notes ABC, un lien vers un fichier MIDI ou ABC, ou un fichier MIDI en base64/hex."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法识别格式。请粘贴 ABC 乐谱、MIDI 或 ABC 文件的链接，或 base64/hex 格式的 MIDI 文件。"
+          }
+        }
+      }
+    },
+    "Lyssna på %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ anhören"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen to %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆听 %@"
+          }
+        }
+      }
+    },
+    "Lyssna på låten innan du sparar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hör dir das Lied vor dem Sichern an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen to the song before you save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute le morceau avant d'enregistrer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存前先听一听曲子"
+          }
+        }
+      }
+    },
+    "Länken går till en webbsida och inte till en låt. Kopiera länken till själva filen, som ofta slutar på .mid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Link führt zu einer Webseite und nicht zu einem Lied. Kopiere den Link zur Datei selbst, die oft auf .mid endet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link goes to a web page, not to a song. Copy the link to the file itself, which often ends in .mid."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien mène à une page web et non à un morceau. Copie le lien du fichier lui-même, qui se termine souvent par .mid."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个链接打开的是网页，不是曲子。请复制文件本身的链接，通常以 .mid 结尾。"
+          }
+        }
+      }
+    },
+    "Spelar låten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lied läuft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing the song"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture du morceau"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放曲子"
+          }
+        }
+      }
+    },
+    "Stoppa" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
+    },
     "Ändra händer" : {
       "localizations" : {
         "de" : {
@@ -2381,35 +2719,6 @@
         }
       }
     },
-    "Känner inte igen formatet. Klistra in ABC-noter, eller en MIDI-fil som base64/hex." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Format ist unbekannt. Füge ABC-Noten ein oder eine MIDI-Datei als Base64/Hex."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown format. Paste ABC notes, or a MIDI file as base64/hex."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Format inconnu. Colle des notes ABC, ou un fichier MIDI en base64/hex."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法识别格式。请粘贴 ABC 乐谱，或 base64/hex 格式的 MIDI 文件。"
-          }
-        }
-      }
-    },
     "Klar" : {
       "localizations" : {
         "de" : {
@@ -2491,34 +2800,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘贴 ABC 乐谱或选择 MIDI 文件"
-          }
-        }
-      }
-    },
-    "Klistra in ABC-noter här\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\neller en MIDI-fil som base64-text." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge hier ABC-Noten ein\n\nX:1\nT:Mein Lied\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\noder eine MIDI-Datei als Base64-Text."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paste ABC notes here\n\nX:1\nT:My song\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\nor a MIDI file as base64 text."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colle des notes ABC ici\n\nX:1\nT:Mon morceau\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\nou un fichier MIDI en texte base64."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这里粘贴 ABC 乐谱\n\nX:1\nT:我的曲子\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\n或 base64 文本格式的 MIDI 文件。"
           }
         }
       }

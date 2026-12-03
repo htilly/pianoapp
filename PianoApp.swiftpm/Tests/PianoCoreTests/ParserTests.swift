@@ -316,6 +316,40 @@ final class MIDIParserTests: XCTestCase {
         XCTAssertEqual(bare.first?.song.notes.count, 8)
         XCTAssertThrowsError(try SongImporter.importText("Hej på dig, det här är ingen musik!"))
     }
+
+    func testDownloadURLOnlyForASingleLink() {
+        XCTAssertEqual(SongImporter.downloadURL(in: "  http://piano-midi.de/midis/mozart/mz_311_1.mid\n")?.host, "piano-midi.de")
+        XCTAssertEqual(SongImporter.downloadURL(in: "HTTPS://example.com/a%20b.abc")?.lastPathComponent, "a b.abc")
+        // Noter, text med en länk i, andra protokoll och länkar utan värd ska inte hämtas.
+        XCTAssertNil(SongImporter.downloadURL(in: "X:1\nT:Hej\nK:C\nCDEF|"))
+        XCTAssertNil(SongImporter.downloadURL(in: "Se https://example.com/a.mid"))
+        XCTAssertNil(SongImporter.downloadURL(in: "https://example.com/a.mid\nhttps://example.com/b.mid"))
+        XCTAssertNil(SongImporter.downloadURL(in: "ftp://example.com/a.mid"))
+        XCTAssertNil(SongImporter.downloadURL(in: "file:///tmp/a.mid"))
+        XCTAssertNil(SongImporter.downloadURL(in: "https://"))
+        XCTAssertNil(SongImporter.downloadURL(in: ""))
+    }
+
+    func testImportDownloadReadsMIDIAndABC() throws {
+        let midi = try SongImporter.importDownload(data: Self.makeMIDI(), fileName: "mz_311_1.mid")
+        XCTAssertEqual(midi.first?.format, .midi)
+        XCTAssertEqual(midi.first?.song.notes.count, 3)
+
+        let abc = try SongImporter.importDownload(data: Data("X:1\nT:Hej\nK:C\nCDEF|".utf8), fileName: "hej.abc")
+        XCTAssertEqual(abc.first?.format, .abc)
+        XCTAssertEqual(abc.first?.song.title, "Hej")
+
+        // Utan filnamn får låten ändå ett namn.
+        let unnamed = try SongImporter.importDownload(data: Self.makeMIDI(), fileName: "")
+        XCTAssertFalse(unnamed[0].song.title.isEmpty)
+    }
+
+    func testImportDownloadRejectsWebPage() {
+        let page = Data("\n<!DOCTYPE html>\n<html><head><title>K:C noter</title></head><body>CDEF|</body></html>".utf8)
+        XCTAssertThrowsError(try SongImporter.importDownload(data: page, fileName: "song.mid")) { error in
+            XCTAssertEqual(error as? SongImportError, .webPage)
+        }
+    }
 }
 
 final class HandAssignerTests: XCTestCase {

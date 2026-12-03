@@ -18,6 +18,8 @@ och lyssnar på vad som spelas.
 - **Importera låtar**
   - Klistra in **ABC-notation** (även flera låtar på en gång).
   - Välj en **MIDI-fil** (.mid) från Filer-appen, eller klistra in MIDI som base64/hex.
+  - Klistra in en **länk** till en MIDI- eller ABC-fil, så hämtar appen den.
+  - **Lyssna** på låten innan du sparar den.
   - Välj vilken hand varje spår/stämma ska spelas med, eller dela ett spår vid mitt-C.
 - Svenska notnamn (C D E F G A **H**) eller engelska.
 - Skärmklaviatur, så det går att testa utan piano.
