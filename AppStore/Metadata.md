@@ -157,9 +157,11 @@ Importera dina egna MIDI-filer ännu enklare. Det finns fortfarande inga låtar 
 Skrivs på engelska eftersom de läses av Apples granskare. Knapparna följer enhetens språk.
 
 ```
-Follow The Tune 2.0 is a complete rewrite. The interface follows the device language (English, Swedish, German, French or Simplified Chinese). The labels below are the English ones.
+Version 2.0.1 is a small update to 2.0.0. It adds two things to "Add song": importing a song from a link ("Import from URL"), and a play button that lets the user listen to a song before saving it. Nothing else has changed.
 
-No MIDI keyboard, login or test files are needed. The app includes example songs, so the library is not empty on first launch. All data stays on the device. The app uses the network only when the user pastes a link to a MIDI or ABC file, to download that file.
+The interface follows the device language (English, Swedish, German, French or Simplified Chinese). The labels below are the English ones.
+
+No MIDI keyboard, login or test files are needed. The app includes example songs, so the library is not empty on first launch. All data stays on the device. There is no subscription and no in-app purchase. The app does not provide or sell music: users import files they already own or that are free to use.
 
 TESTING WITHOUT A KEYBOARD
 1. Open the app. The library shows the example songs.
@@ -168,8 +170,14 @@ TESTING WITHOUT A KEYBOARD
 4. Choose the mode "Wait for me" and tap the highlighted keys on the on-screen keyboard. The song waits for the correct key. The on-screen keyboard plays one note at a time.
 5. Adjust "Tempo" and choose a hand: "Left", "Right" or "Both".
 
-TESTING SONG IMPORT
-1. Copy this text:
+TESTING SONG IMPORT (NEW IN 2.0.1: FROM A LINK)
+1. In the library, tap "Add song", or + on iPhone.
+2. Tap "Import from URL" and paste a link to a MIDI or ABC file, for example http://piano-midi.de/midis/mozart/mz_311_1.mid
+3. Tap the play button in the preview to listen to the song, then tap "Save".
+
+The app uses the network only for this: it downloads the one file the user's link points to, without cookies. Many free MIDI archives only offer http, so the app allows http for these user-entered links (NSAllowsArbitraryLoads).
+
+MIDI and ABC files can also be chosen from the Files app with "Choose file", or pasted as text with "Paste". The app reads the clipboard only when the user taps "Paste". You can paste this ABC tune to test:
 
 X:1
 T:Test
@@ -178,10 +186,10 @@ L:1/4
 K:C
 C D E F | G A B c |]
 
-2. In the library, tap "Add song", or + on iPhone.
-3. Tap "Paste", then "Save".
+Opening files from other apps or the share sheet is not supported.
 
-The app reads the clipboard only when the user taps "Paste". MIDI and ABC files can also be chosen from the Files app with "Choose file", or downloaded by tapping "Import from URL" and pasting a link to the file (for example http://piano-midi.de/midis/mozart/mz_311_1.mid). Many free MIDI archives only offer http, so the app allows http for these user-entered links (NSAllowsArbitraryLoads). The play button in the preview plays the song before it is saved. Opening files from other apps or the share sheet is not supported.
+MICROPHONE (OPTIONAL)
+With an acoustic piano, tap the microphone button on the practice screen. The app then listens and recognizes the notes played. This is the only time the microphone permission is requested. The audio is analyzed on the device to detect pitch, only while the button is on. It is never recorded, stored or sent anywhere.
 
 TESTING WITH A MIDI KEYBOARD (OPTIONAL)
 USB: Connect the keyboard. It is detected automatically.
