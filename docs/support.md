@@ -14,6 +14,9 @@ Tap **Add song** (**+** on iPhone), then either:
 
 - **Choose file** to pick a MIDI file (.mid) or an ABC file (.abc or .txt) from the Files app
 - **Paste** to paste ABC notation, or a MIDI file as base64 or hex
+- **Paste** a link to a MIDI or ABC file, and the app downloads it. The link must go to the file itself, not to a web page
+
+Tap the play button to listen to the song before you save it.
 
 Then check the hands and tap **Save**. There are no per-song fees. Opening files from other apps or the share sheet is not supported yet, so save the file to Files first.
 
@@ -62,6 +65,9 @@ Tryck på **Lägg till låt** (**+** på iPhone) och välj sedan:
 
 - **Välj fil** för att hämta en MIDI-fil (.mid) eller ABC-fil (.abc eller .txt) från appen Filer
 - **Klistra in** för att klistra in ABC-noter, eller en MIDI-fil som base64 eller hex
+- **Klistra in** en länk till en MIDI- eller ABC-fil, så hämtar appen den. Länken ska gå till själva filen, inte till en webbsida
+
+Tryck på spela-knappen för att lyssna på låten innan du sparar den.
 
 Kontrollera händerna och tryck på **Spara**. Det kostar inget per låt. Att öppna filer från andra appar eller delningsmenyn stöds inte ännu, så spara filen i Filer först.
 

@@ -4,7 +4,10 @@ import UniformTypeIdentifiers
 @MainActor
 struct ImportView: View {
     @Environment(SongStore.self) private var store
+    @Environment(MIDIManager.self) private var midi
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var text = ""
     @State private var imported: [ImportedSong] = []
@@ -13,6 +16,11 @@ struct ImportView: View {
     @State private var error: String?
     @State private var showFilePicker = false
     @State private var showHelp = false
+    /// En länk hämtas just nu.
+    @State private var isLoading = false
+    @State private var loadTask: Task<Void, Never>?
+    /// Spelar upp låten innan den sparas.
+    @State private var player = SongPreviewPlayer()
     @Environment(\.horizontalSizeClass) private var hSize
 
     private var fileTypes: [UTType] {
@@ -24,6 +32,11 @@ struct ImportView: View {
 
     private var hasText: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Texten är en länk till en fil, som hämtas i stället för att tolkas.
+    private var isLink: Bool {
+        SongImporter.downloadURL(in: text) != nil
     }
 
     var body: some View {
@@ -76,6 +89,14 @@ struct ImportView: View {
             .fileImporter(isPresented: $showFilePicker, allowedContentTypes: fileTypes) { result in
                 handleFile(result)
             }
+            .onChange(of: scenePhase) { _, phase in
+                // Tonerna ska inte klinga kvar när appen lämnar förgrunden.
+                if phase != .active { player.stop() }
+            }
+            .onDisappear {
+                loadTask?.cancel()
+                player.stop()
+            }
         }
     }
 
@@ -88,7 +109,7 @@ struct ImportView: View {
         ) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text("Klistra in ABC-noter här\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\neller en MIDI-fil som base64-text.")
+                    Text("Klistra in ABC-noter här\n\nX:1\nT:Min låt\nM:4/4\nL:1/4\nK:C\nC D E F | G2 G2 |]\n\neller en länk till en MIDI- eller ABC-fil.")
                         .font(.system(.body, design: .monospaced))
                         .foregroundStyle(Theme.muted.opacity(0.6))
                         .padding(.top, 8)
@@ -124,6 +145,7 @@ struct ImportView: View {
         .labelStyle(.titleAndIcon)
         .buttonBorderShape(.capsule)
         .tint(Theme.surfaceRaised)
+        .disabled(isLoading)
 
         Button {
             showFilePicker = true
@@ -131,12 +153,24 @@ struct ImportView: View {
             Label("Välj fil", systemImage: "folder")
         }
         .buttonStyle(QuietButtonStyle())
+        .disabled(isLoading)
 
         if spacer { Spacer() }
 
-        Button("Läs in noterna") { parseText() }
-            .buttonStyle(GoldButtonStyle())
-            .disabled(!hasText)
+        Button {
+            parseText()
+        } label: {
+            if isLoading {
+                HStack(spacing: 8) {
+                    ProgressView().tint(Theme.onGold)
+                    Text("Hämtar låten")
+                }
+            } else {
+                isLink ? Text("Hämta låten") : Text("Läs in noterna")
+            }
+        }
+        .buttonStyle(GoldButtonStyle())
+        .disabled(!hasText || isLoading)
     }
 
     @ViewBuilder
@@ -145,7 +179,14 @@ struct ImportView: View {
             PanelGroup(title: "Hittade \(imported.count) låtar") {
                 ForEach(Array(imported.enumerated()), id: \.offset) { i, item in
                     PanelRow(divider: i < imported.count - 1) {
-                        HStack {
+                        HStack(spacing: 12) {
+                            Button {
+                                player.toggle(item.song, id: i, midi: midi, settings: settings)
+                            } label: {
+                                Image(systemName: player.playingID == i ? "stop.fill" : "play.fill")
+                            }
+                            .buttonStyle(RoundButtonStyle())
+                            .accessibilityLabel(player.playingID == i ? Text("Stoppa") : Text("Lyssna på \(item.song.title)"))
                             Text(item.song.title)
                             Spacer()
                             Text("\(item.song.notes.count) toner").foregroundStyle(Theme.muted)
@@ -157,6 +198,7 @@ struct ImportView: View {
             PianoRollCover(song: HandAssigner.apply(assignment, to: first.song), window: 14)
                 .frame(height: 130)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            listenRow(HandAssigner.apply(assignment, to: first.song))
             PanelGroup(title: "Låt") {
                 PanelRow {
                     TextField("Namn", text: $title)
@@ -170,10 +212,34 @@ struct ImportView: View {
             HandEditor(song: first.song, assignment: $assignment)
         }
         Button("Börja om", role: .destructive) {
+            player.stop()
             imported = []
             error = nil
         }
         .buttonStyle(QuietButtonStyle())
+    }
+
+    /// Lyssna på låten innan den sparas. Spelar med de händer som är valda, så att tysta spår är tysta.
+    private func listenRow(_ song: Song) -> some View {
+        let isPlaying = player.playingID == 0
+        return HStack(spacing: 14) {
+            Button {
+                player.toggle(song, midi: midi, settings: settings)
+            } label: {
+                Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+            }
+            .buttonStyle(RoundButtonStyle(diameter: 56, prominent: true))
+            .accessibilityLabel(isPlaying ? Text("Stoppa") : Text("Lyssna"))
+            VStack(alignment: .leading, spacing: 8) {
+                (isPlaying ? Text("Spelar låten") : Text("Lyssna på låten innan du sparar"))
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                PreviewProgress(player: player)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(14)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func factRow(_ label: LocalizedStringKey, _ value: String, divider: Bool = true) -> some View {
@@ -190,10 +256,30 @@ struct ImportView: View {
 
     private func parseText() {
         error = nil
+        if let url = SongImporter.downloadURL(in: text) {
+            download(url)
+            return
+        }
         do {
             setImported(try SongImporter.importText(text))
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    private func download(_ url: URL) {
+        loadTask?.cancel()
+        isLoading = true
+        loadTask = Task {
+            do {
+                let songs = try await SongDownloader.download(url)
+                if !Task.isCancelled { setImported(songs) }
+            } catch is CancellationError {
+                // Arket stängdes medan låten hämtades.
+            } catch {
+                self.error = error.localizedDescription
+            }
+            isLoading = false
         }
     }
 
@@ -223,6 +309,7 @@ struct ImportView: View {
     }
 
     private func save() {
+        player.stop()
         if imported.count == 1, let first = imported.first {
             store.add(first, title: title, assignment: assignment)
         } else {
@@ -264,6 +351,17 @@ struct ImportView: View {
 
         Stämma 1 blir höger hand och stämma 2 (basklav) vänster hand. Det går att ändra när låten läses in.
         """)
+    }
+}
+
+/// Visar hur långt förhandslyssningen har kommit. Egen vy, så att bara den ritas om medan låten spelas.
+private struct PreviewProgress: View {
+    let player: SongPreviewPlayer
+
+    var body: some View {
+        ProgressView(value: player.progress)
+            .tint(Theme.gold)
+            .accessibilityHidden(true)
     }
 }
 

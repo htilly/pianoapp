@@ -48,12 +48,35 @@ public enum SongImporter {
     public static func importFile(data: Data, fileName: String) throws -> [ImportedSong] {
         let baseName = (fileName as NSString).deletingPathExtension
         if isMIDI(data) {
-            return [try importMIDI(data, title: baseName)]
+            return [baseName.isEmpty ? try importMIDI(data) : try importMIDI(data, title: baseName)]
         }
         guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
             throw SongImportError.unrecognizedFormat
         }
         return try importText(text)
+    }
+
+    /// Länken i texten, om texten är en enda länk (http eller https) till en fil att hämta.
+    public static func downloadURL(in text: String) -> URL? {
+        guard text.utf8.count < 2_000 else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.contains(where: \.isWhitespace) else { return nil }
+        let lower = trimmed.lowercased()
+        guard lower.hasPrefix("http://") || lower.hasPrefix("https://") else { return nil }
+        guard let url = URL(string: trimmed), let host = url.host, !host.isEmpty else { return nil }
+        return url
+    }
+
+    /// Tolkar en fil som hämtats från en länk. En webbsida är ingen låt, och får ett eget fel
+    /// som säger vad man ska göra i stället.
+    public static func importDownload(data: Data, fileName: String) throws -> [ImportedSong] {
+        if !isMIDI(data) && looksLikeWebPage(data) { throw SongImportError.webPage }
+        return try importFile(data: data, fileName: fileName)
+    }
+
+    static func looksLikeWebPage(_ data: Data) -> Bool {
+        let start = String(decoding: data.prefix(1_024), as: UTF8.self).lowercased()
+        return ["<!doctype html", "<html", "<head", "<body"].contains { start.contains($0) }
     }
 
     public static func importMIDI(_ data: Data, title: String = NSLocalizedString("MIDI-låt", comment: "")) throws -> ImportedSong {

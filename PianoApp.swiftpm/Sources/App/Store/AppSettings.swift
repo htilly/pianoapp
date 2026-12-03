@@ -18,6 +18,19 @@ enum SoundOutput: String, CaseIterable, Identifiable {
         case .both: return String(localized: "Båda")
         }
     }
+
+    /// Ska appens toner skickas till pianot?
+    func playsOnPiano(connected: Bool) -> Bool {
+        connected && self != .device
+    }
+
+    /// Ska appens toner spelas i enheten?
+    func playsOnDevice(pianoConnected: Bool) -> Bool {
+        switch self {
+        case .automatic, .piano: return !pianoConnected
+        case .device, .both: return true
+        }
+    }
 }
 
 /// Vad övningsskärmen visar ovanför klaviaturen.
