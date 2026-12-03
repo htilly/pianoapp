@@ -1,4 +1,4 @@
-# Släppa Follow The Tune 2.0.0
+# Släppa Follow The Tune 2.0.1
 
 Appen heter Follow The Tune i App Store och på enheten, och Xcode-projektet och målet heter likadant.
 
@@ -11,7 +11,7 @@ Appen heter Follow The Tune i App Store och på enheten, och Xcode-projektet och
 
 ## Klart i projektet
 
-- Bundle-id `unotilly.PianoFlow`, version 2.0.0 och bygge 20261203
+- Bundle-id `unotilly.PianoFlow`, version 2.0.1 och bygge 20261203
 - Appens namn på enheten och i Bluetooth-frågan på alla språk
 - `PrivacyInfo.xcprivacy`: ingen spårning, ingen datainsamling och skälet till `UserDefaults`
 - `ITSAppUsesNonExemptEncryption = false`, så att frågan om kryptering slipper besvaras för varje bygge
@@ -48,7 +48,7 @@ Välj **Any iOS Device** i Xcode, kör **Product → Archive**, sedan **Validate
 
 ### 5. Fyll i App Store Connect
 
-- [ ] Skapa version 2.0.0 i den befintliga appen
+- [ ] Skapa version 2.0.1 i den befintliga appen. Version 2.0.0 är godkänd och tar inte emot fler byggen
 - [ ] Klistra in texterna från [Metadata.md](Metadata.md), och lägg till svenska som språk
 - [ ] Ladda upp skärmbilderna för iPhone 6,9" och iPad 13" per språk. Apple skalar dem till mindre skärmar
 - [ ] App Privacy: **Data Not Collected**

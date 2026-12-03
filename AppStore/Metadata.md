@@ -1,4 +1,4 @@
-# Follow The Tune 2.0.0: texter till App Store Connect
+# Follow The Tune 2.0.1: texter till App Store Connect
 
 Kopiera in fälten för respektive språk. Längderna kontrolleras med
 `python3 AppStore/check-metadata.py`.
@@ -7,7 +7,7 @@ Kopiera in fälten för respektive språk. Längderna kontrolleras med
 |---|---|
 | App | Follow The Tune (Apple-id 6756151110) |
 | Bundle-id | `unotilly.PianoFlow` |
-| Version | 2.0.0 |
+| Version | 2.0.1 |
 | Primärt språk | English (U.S.) |
 | Kategori | Music, och Education som andra kategori |
 | Support-URL | https://htilly.github.io/pianoapp/support/ |
@@ -78,16 +78,11 @@ Follow The Tune works best with a digital piano or keyboard with MIDI. Import mu
 
 <!-- field:en:whatsnew:4000 -->
 ```
-Follow The Tune has been rebuilt from the ground up.
+Import your own MIDI files more easily. There are still no songs to buy.
 
-• Import your own MIDI files, from the Files app or from a link. There are no songs to buy and no per-song fees
-• ABC notation can be imported too
-• Connect your piano with MIDI over USB or Bluetooth, or let the app listen with the microphone
-• Three ways to practice: Wait for me, Play along and Listen
-• Real sheet music and falling notes, with lit keys and instant feedback on every note
-• Practice one hand at a time, adjust the tempo and loop difficult bars
-• Stars and scores for every song, and printable letter sheets
-• Available in English, Swedish, German, French and Simplified Chinese
+• Import from a link: paste the address of a MIDI or ABC file and the app downloads it
+• Listen to a song before you save it
+• As before, you can import your own MIDI files from the Files app, with no per-song fees
 ```
 
 ## Svenska
@@ -150,16 +145,11 @@ Follow The Tune fungerar bäst med ett digitalpiano eller keyboard med MIDI. Imp
 
 <!-- field:sv:whatsnew:4000 -->
 ```
-Follow The Tune är ombyggd från grunden.
+Importera dina egna MIDI-filer ännu enklare. Det finns fortfarande inga låtar att köpa.
 
-• Importera dina egna MIDI-filer, från appen Filer eller från en länk. Det finns inga låtar att köpa och ingen kostnad per låt
-• Även ABC-noter kan importeras
-• Anslut ditt piano med MIDI via USB eller Bluetooth, eller låt appen lyssna med mikrofonen
-• Tre sätt att öva: Vänta på mig, Spela med och Lyssna
-• Riktiga noter och fallande noter, med tangenter som lyser och direkt återkoppling på varje ton
-• Öva en hand i taget, ändra tempot och loopa svåra takter
-• Stjärnor och poäng för varje låt, och bokstavsnoter att skriva ut
-• Finns på svenska, engelska, tyska, franska och förenklad kinesiska
+• Hämta från länk: klistra in adressen till en MIDI- eller ABC-fil, så hämtar appen den
+• Lyssna på låten innan du sparar den
+• Som tidigare kan du importera dina egna MIDI-filer från appen Filer, utan kostnad per låt
 ```
 
 ## Anteckningar till granskaren
